@@ -85,6 +85,20 @@
     .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;}
     @keyframes sp{to{transform:rotate(360deg)}}
     .err-banner{background:#FFF0F0;border:1px solid rgba(229,32,47,.3);color:var(--red);border-radius:10px;padding:12px 15px;font-size:13px;font-weight:600;margin-bottom:16px;}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;}
+    @media(max-width:700px){.tiles{grid-template-columns:1fr;}}
+    .tile{text-align:left;background:#fff;border:1.5px solid var(--edge);border-radius:12px;padding:14px 15px;cursor:pointer;font-family:'Poppins',sans-serif;color:var(--navy);display:flex;flex-direction:column;gap:3px;}
+    .tile svg{width:24px;height:24px;color:var(--red);margin-bottom:4px;}
+    .tile b{font-size:14px;} .tile span{font-size:12px;color:var(--gray);line-height:1.4;}
+    .tile:hover{border-color:var(--blue);} .tile.on{border-color:var(--navy);background:#EEF3FA;box-shadow:inset 0 0 0 1px var(--navy);}
+    .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    @media(max-width:700px){.kinds{grid-template-columns:1fr;}}
+    .kind{display:block;text-transform:none;letter-spacing:0;margin:0;font-size:13px;font-weight:400;color:var(--charcoal);background:#fff;border:1.5px solid var(--edge);border-radius:10px;padding:10px 12px;cursor:pointer;}
+    .kind input{accent-color:var(--navy);margin-right:6px;vertical-align:-1px;}
+    .kind b{color:var(--navy);font-size:13.5px;} .kind span{display:block;font-size:11.5px;color:var(--gray);line-height:1.4;margin-top:3px;}
+    .kind:has(input:checked){border-color:var(--navy);background:#EEF3FA;}
+    .check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--charcoal);margin:0;padding:10px 0;}
+    .check input{accent-color:var(--navy);width:16px;height:16px;}
   </style>
 </head>
 <body>
@@ -104,7 +118,7 @@
       <div>
         <div class="eyebrow">Admin</div>
         <h1>Newsletter Sender</h1>
-        <div class="meta">Add people, pick an issue, test it, then send. Every email has its own unsubscribe&nbsp;link.</div>
+        <div class="meta">Make or pick an email, choose who gets it, test it, then send. Every email has its own unsubscribe&nbsp;link.</div>
       </div>
       <button class="signout" id="signout">Sign out</button>
     </div>
@@ -117,36 +131,45 @@
     </section>
 
     <section class="card">
-      <h2><span class="step">1</span>Who gets it</h2>
-      <p class="hint">Paste addresses in any format: one per line, separated by commas, or copied from an email. Anyone who unsubscribed stays unsubscribed, even if you add them&nbsp;again.</p>
-      <div class="stats" id="stats"></div>
-      <textarea id="paste" placeholder="name@example.org, another@example.org"></textarea>
-      <div class="row">
-        <button class="btn btn-primary" id="addbtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add these addresses
-        </button>
-        <button class="btn btn-ghost" id="portalbtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Add everyone from portal sign-ups
-        </button>
-        <span class="msg" id="addmsg"></span>
+      <h2><span class="step">1</span>The email</h2>
+      <p class="hint">Start a new email, or open one you&rsquo;ve already made. Newsletters, announcements and short letters all work. Nothing goes out until you test it and&nbsp;send.</p>
+      <div class="tiles" role="group" aria-label="Start a new email">
+        <button type="button" class="tile" data-mode="design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><b>Write it with Claude</b><span>Describe it, or attach a Word file or Google&nbsp;Doc</span></button>
+        <button type="button" class="tile" data-mode="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><b>Copy an earlier email</b><span>Start from a past issue and change what&nbsp;differs</span></button>
+        <button type="button" class="tile" data-mode="paste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><b>Paste finished HTML</b><span>From Mailchimp, Canva or another&nbsp;tool</span></button>
       </div>
-      <label>On the list</label>
-      <div class="list"><table id="contacts"></table></div>
-    </section>
-
-    <section class="card">
-      <h2><span class="step">2</span>The issue</h2>
-      <p class="hint">Pick an issue, have Claude design a new one from your notes or a document, or paste email HTML. The preview is exactly what people will&nbsp;get.</p>
-      <label for="issue">Issue</label>
+      <label for="issue">Or open one you&rsquo;ve made</label>
       <select id="issue"></select>
 
+      <div class="design" id="copynew" hidden>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy an earlier&nbsp;email</h3>
+        <p class="hint" style="margin-bottom:0">Makes a new email that starts as an exact copy. Then ask Claude for changes (&ldquo;make it the January issue, swap in these three events&rdquo;) or edit the&nbsp;subject.</p>
+        <label for="copysrc">Copy which one?</label>
+        <select id="copysrc"></select>
+        <div class="row"><button class="btn btn-primary" id="copybtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Make a copy</button><span class="msg" id="copymsg"></span></div>
+      </div>
+
       <div class="design" id="designnew" hidden>
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Design a new issue with&nbsp;Claude</h3>
-        <p class="hint" style="margin-bottom:0">Describe what it should cover, attach a Word document, or link a Google Doc (or all three). Claude designs it in the newsletter&rsquo;s style. You can ask for changes afterward, and nothing goes out until you test and&nbsp;send.</p>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Write a new email with&nbsp;Claude</h3>
+        <p class="hint" style="margin-bottom:0">Pick the kind of email and who it&rsquo;s for, then describe what it should say, attach a Word document, or link a Google Doc (or all three). Claude designs it in Live Healthy Chicago&rsquo;s&nbsp;style. You can ask for changes afterward, and nothing goes out until you test and&nbsp;send.</p>
+        <label>What kind of email?</label>
+        <div class="kinds" id="dkind">
+          <label class="kind"><input type="radio" name="dkind" value="newsletter" checked><b>Newsletter</b><span>Several stories or updates, with the masthead and Top&nbsp;3&nbsp;Takeaways</span></label>
+          <label class="kind"><input type="radio" name="dkind" value="announcement"><b>Announcement</b><span>One event, deadline or piece of news, with one&nbsp;button</span></label>
+          <label class="kind"><input type="radio" name="dkind" value="letter"><b>Short letter</b><span>A plain, personal note from the team or one&nbsp;person</span></label>
+        </div>
+        <div class="two">
+          <div><label for="daud">Who is it for?</label>
+            <select id="daud">
+              <option value="partners">Coalition partners</option>
+              <option value="health_workers">CHWs, nurses and clinic staff</option>
+              <option value="community">Community members and patients</option>
+              <option value="other">Someone else (say who in the instructions)</option>
+            </select></div>
+          <div><label>Language</label><label class="check"><input type="checkbox" id="dspanish"> English and Spanish in one&nbsp;email</label></div>
+        </div>
         <label for="dinstr">Instructions</label>
-        <textarea id="dinstr" placeholder="e.g. November issue. Lead with the Thanksgiving blood pressure tips, then the new mobile screening stops, then the CHW training reminder. Keep it short."></textarea>
+        <textarea id="dinstr" placeholder="e.g. Announce the free blood pressure screening at Bethel New Life on Sat, Jan 10, 9:30–12. Button: livehealthychi.com/mobile. Keep it short."></textarea>
         <div class="two">
           <div><label for="dfile">Word document (.docx) or text&nbsp;file</label><input type="file" id="dfile" accept=".docx,.txt,.md,.html,.htm" /></div>
           <div><label for="dgdoc">Google Doc link</label><input type="text" id="dgdoc" placeholder="https://docs.google.com/document/d/…" /></div>
@@ -162,7 +185,7 @@
       </div>
 
       <div class="design" id="designrev" hidden>
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Ask for&nbsp;changes</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Ask Claude for&nbsp;changes</h3>
         <div id="revstatus" class="msg"></div>
         <div id="revnotes"></div>
         <label for="rinstr">What should change?</label>
@@ -180,6 +203,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
             Undo last change
           </button>
+          <button class="btn btn-ghost" id="dupbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Make a copy</button>
           <button class="link" id="archivebtn" style="margin-left:auto">Remove from list</button>
           <span class="msg" id="revmsg"></span>
         </div>
@@ -188,6 +212,7 @@
       <div id="pastewrap" hidden>
         <label for="html">Email HTML</label>
         <textarea id="html" style="min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder="<table>…</table>"></textarea>
+        <div class="row"><button class="btn btn-primary" id="savebtn">Save it to the list</button><span class="hint" style="margin:0">Saving lets you reopen it later, ask Claude for changes, or copy&nbsp;it.</span><span class="msg" id="savemsg"></span></div>
       </div>
       <label for="subject">Subject line</label>
       <input type="text" id="subject" maxlength="200" />
@@ -207,8 +232,28 @@
     </section>
 
     <section class="card">
+      <h2><span class="step">2</span>Who gets it</h2>
+      <p class="hint">Paste addresses in any format: one per line, separated by commas, or copied from an email. Anyone who unsubscribed stays unsubscribed, even if you add them&nbsp;again.</p>
+      <div class="stats" id="stats"></div>
+      <textarea id="paste" placeholder="name@example.org, another@example.org"></textarea>
+      <div class="row">
+        <button class="btn btn-primary" id="addbtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add these addresses
+        </button>
+        <button class="btn btn-ghost" id="portalbtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Add everyone from portal sign-ups
+        </button>
+        <span class="msg" id="addmsg"></span>
+      </div>
+      <label>On the list</label>
+      <div class="list"><table id="contacts"></table></div>
+    </section>
+
+    <section class="card">
       <h2><span class="step">3</span>Send a test</h2>
-      <p class="hint">Required before sending to the list. Any change to the subject or the issue needs a new&nbsp;test.</p>
+      <p class="hint">Required before sending to the list. Any change to the subject or the email needs a new&nbsp;test.</p>
       <label for="testto">Test addresses (up to&nbsp;5)</label>
       <input type="text" id="testto" placeholder="you@example.org" />
       <div class="row">
@@ -240,7 +285,7 @@
     </section>
 
     <section class="card">
-      <h2>Recent issues</h2>
+      <h2>Recent emails</h2>
       <div class="list"><table class="issues" id="issues"></table></div>
     </section>
   </main>
@@ -281,6 +326,7 @@
       const v = $('issue').value;
       const base = { subject: $('subject').value.trim(), from_name: $('fromname').value.trim(), reply_to: $('replyto').value.trim() };
       if (v === 'paste') return Object.assign(base, { html: $('html').value });
+      if (v === 'design' || v === 'copy') return Object.assign(base, { html: '' });
       if (v.startsWith('issue:')) return Object.assign(base, { issue_id: v.slice(6) });
       return Object.assign(base, { path: v });
     }
@@ -302,7 +348,7 @@
     // ── Load ──
     let designed = [], current = null, pollTimer = null, senderSet = false;
     async function init(){
-      await loadIssues(ISSUES[0] ? ISSUES[0].path : 'design');
+      await loadIssues(null);
       refresh();
     }
     async function loadIssues(select){
@@ -310,25 +356,51 @@
       const opt = (v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
       const label = d => (d.title||'Untitled issue') + (d.status==='designing' ? ' · designing…' : d.status==='error' && !d.subject ? ' · failed' : '');
       $('issue').innerHTML =
-        opt('design','＋ Design a new issue with Claude…') +
-        (designed.length ? '<optgroup label="Designed with Claude">' + designed.map(d=>opt('issue:'+d.id, label(d))).join('') + '</optgroup>' : '') +
-        '<optgroup label="On the website">' + ISSUES.map(i=>opt(i.path,i.label)).join('') + '</optgroup>' +
-        opt('paste','Paste HTML instead…');
-      if (select) $('issue').value = select;
+        '<optgroup label="Start a new email">' + opt('design','＋ Write it with Claude…') + opt('copy','＋ Copy an earlier email…') + opt('paste','＋ Paste finished HTML…') + '</optgroup>' +
+        (designed.length ? '<optgroup label="Made here">' + designed.map(d=>opt('issue:'+d.id, label(d))).join('') + '</optgroup>' : '') +
+        '<optgroup label="On the website">' + ISSUES.map(i=>opt(i.path,i.label)).join('') + '</optgroup>';
+      $('copysrc').innerHTML =
+        (designed.length ? '<optgroup label="Made here">' + designed.filter(d=>d.status!=='designing').map(d=>opt('issue:'+d.id, d.title||'Untitled')).join('') + '</optgroup>' : '') +
+        '<optgroup label="On the website">' + ISSUES.map(i=>opt(i.path,i.label)).join('') + '</optgroup>';
+      $('issue').value = select || (designed[0] ? 'issue:'+designed[0].id : 'design');
       onIssueChange();
     }
     function onIssueChange(){
       const v=$('issue').value;
       $('pastewrap').hidden = v!=='paste';
       $('designnew').hidden = v!=='design';
+      $('copynew').hidden = v!=='copy';
+      document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on', t.dataset.mode===v));
       $('designrev').hidden = !v.startsWith('issue:');
       const i=ISSUES.find(x=>x.path===v); if(i) $('subject').value=i.subject;
-      if (v==='design' || v==='paste') { if (v==='design') $('subject').value=''; }
+      if (v==='design' || v==='copy') $('subject').value='';
       $('frame').hidden=true; setMsg('prevmsg','');
       clearTimeout(pollTimer); current=null;
       if (v.startsWith('issue:')) openIssue(v.slice(6));
     }
     $('issue').addEventListener('change', onIssueChange);
+    document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click', ()=>{ $('issue').value=t.dataset.mode; onIssueChange(); }));
+
+    $('copybtn').addEventListener('click', async ()=>{
+      const v=$('copysrc').value; if(!v) return; const b=$('copybtn'); b.disabled=true; setMsg('copymsg','Copying…', true);
+      try{
+        const i=ISSUES.find(x=>x.path===v);
+        const r = await api('issue_copy', v.startsWith('issue:') ? {id:v.slice(6)} : {path:v, title:i&&i.label, subject:i&&i.subject});
+        setMsg('copymsg',''); await loadIssues('issue:'+r.id);
+      }catch(e){ setMsg('copymsg', e.message, false); }
+      b.disabled=false;
+    });
+    $('dupbtn').addEventListener('click', async ()=>{
+      if(!current) return; const b=$('dupbtn'); b.disabled=true;
+      try{ const r=await api('issue_copy',{id:current.id}); await loadIssues('issue:'+r.id); }catch(e){ setMsg('revmsg', e.message, false); }
+      b.disabled=false;
+    });
+    $('savebtn').addEventListener('click', async ()=>{
+      const b=$('savebtn'); b.disabled=true; setMsg('savemsg','');
+      try{ const r=await api('issue_save',{html:$('html').value, subject:$('subject').value.trim()}); $('html').value=''; await loadIssues('issue:'+r.id); }
+      catch(e){ setMsg('savemsg', e.message, false); }
+      b.disabled=false;
+    });
 
     // ── Designed issues ──
     async function readFile(input){
@@ -345,7 +417,8 @@
       btn.disabled = true; setMsg(msgId, 'Sending to Claude…', true);
       try{
         const doc = await readFile(fileEl);
-        const r = await api('design', { id, instructions: instrEl.value, doc_text: doc.text, doc_name: doc.name, gdoc_url: gdocEl.value.trim() });
+        const style = id ? {} : { kind: (document.querySelector('input[name=dkind]:checked')||{}).value, audience: $('daud').value, spanish: $('dspanish').checked };
+        const r = await api('design', Object.assign({ id, instructions: instrEl.value, doc_text: doc.text, doc_name: doc.name, gdoc_url: gdocEl.value.trim() }, style));
         instrEl.value=''; fileEl.value=''; gdocEl.value=''; setMsg(msgId,'');
         await loadIssues('issue:'+r.id);
       }catch(e){ setMsg(msgId, e.message, false); }
@@ -369,10 +442,10 @@
       if ($('issue').value !== 'issue:'+id) return;
       current = it;
       const busy = it.status==='designing';
-      $('revbtn').disabled = busy; $('undobtn').disabled = busy || !it.can_undo;
+      $('revbtn').disabled = busy; $('undobtn').disabled = busy || !it.can_undo; $('dupbtn').disabled = busy || !it.html;
       if (busy) {
         const secs = Math.round((Date.now() - new Date(it.updated_at))/1000);
-        $('revstatus').innerHTML = `<span class="spin"></span> Claude is designing this issue&hellip; usually 1&ndash;3 minutes (${secs}s so&nbsp;far).`;
+        $('revstatus').innerHTML = `<span class="spin"></span> Claude is designing this email&hellip; usually 1&ndash;3 minutes (${secs}s so&nbsp;far).`;
         $('revstatus').className = 'msg ok';
         pollTimer = setTimeout(()=>openIssue(id), 5000);
       } else if (it.status==='error') {
@@ -381,7 +454,7 @@
       } else { $('revstatus').textContent=''; $('revstatus').className='msg'; }
       const last = (it.history||[]).slice(-1)[0];
       $('revnotes').innerHTML = (!busy && last && last.notes) ? `<div class="notes"><b>Claude&rsquo;s notes:</b> ${esc(last.notes)}</div>` : '';
-      $('revhist').innerHTML = (it.history||[]).map(h=>`<li>${esc(fmt(h.at))}: ${esc((h.instructions||'').slice(0,140) || (h.doc_name ? 'From '+h.doc_name : 'Designed'))}${h.doc_name && h.instructions ? ' (+ '+esc(h.doc_name)+')' : ''}</li>`).join('');
+      $('revhist').innerHTML = (it.history||[]).map(h=>`<li>${esc(fmt(h.at))}: ${esc((h.instructions||'').slice(0,140) || (h.doc_name ? 'From '+h.doc_name : 'Made'))}${h.doc_name && h.instructions ? ' (+ '+esc(h.doc_name)+')' : ''}</li>`).join('');
       if (!busy && it.html) {
         $('subject').value = it.subject || '';
         const opt = $('issue').selectedOptions[0]; if (opt && it.title) opt.textContent = it.title;
@@ -397,7 +470,7 @@
         $('ready').innerHTML = [
           [r.resend, r.resend ? 'Email service connected' : 'Email service key missing (RESEND_API_KEY in Netlify)'],
           [r.postal, r.postal ? 'Mailing address set for the footer' : 'Mailing address missing (NEWSLETTER_POSTAL_ADDRESS). Tests work; sending to the list waits for it.'],
-          [r.claude, r.claude ? 'Claude connected for designing issues' : 'Claude key missing (ANTHROPIC_API_KEY in Netlify). Designing issues waits for it.'],
+          [r.claude, r.claude ? 'Claude connected for writing emails' : 'Claude key missing (ANTHROPIC_API_KEY in Netlify). Writing emails with Claude waits for it.'],
         ].map(([ok,t])=>`<div>${ok?ICON_OK:ICON_NO}<span>${esc(t)}</span></div>`).join('');
 
         if (!senderSet) {
@@ -417,7 +490,7 @@
             <td><b>${esc(x.subject)}</b><br><span style="color:#6b7e89">${esc(x.source_path||'pasted HTML')}</span></td>
             <td>${x.test_sent_at ? 'Tested '+fmt(x.test_sent_at) : '<span style="color:#6b7e89">Not tested</span>'}</td>
             <td>${x.sent ? `Sent to ${x.sent}${x.failed?` · ${x.failed} failed`:''}` : '<span style="color:#6b7e89">Not sent</span>'}</td>
-          </tr>`).join('') : '<tr><td style="color:#6b7e89">No issues yet.</td></tr>';
+          </tr>`).join('') : '<tr><td style="color:#6b7e89">Nothing tested or sent yet.</td></tr>';
       }catch(e){ $('errbox').innerHTML = `<div class="err-banner">${esc(e.message)}</div>`; }
     }
 

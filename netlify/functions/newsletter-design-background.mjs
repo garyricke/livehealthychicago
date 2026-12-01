@@ -39,11 +39,30 @@ async function referenceIssue() {
   } catch { return ""; }
 }
 
-const SYSTEM = (reference) => `You design email newsletters for Live Healthy Chicago (LHC), a coalition of hospitals, health departments and community organizations working to lower high blood pressure in 27 Chicago neighborhoods. Readers are coalition partners: community health workers, clinic and program staff, faith and community leaders.
+// What kind of email, and who reads it. The admin picks these on /send; revisions keep the last choice.
+const KIND = {
+  newsletter: `KIND: a NEWSLETTER issue with several items. Use the reference's full layout: masthead with title and issue/date line, then the "Top 3 Takeaways" cards when there are three or more items, then a section per item.`,
+  announcement: `KIND: an ANNOUNCEMENT about ONE thing (an event, a deadline, a new resource, a piece of news). Keep the reference's colors, logo and button style, but use a slim masthead (logo and a short eyebrow, no issue/date line), then one strong headline, two or three short paragraphs, a details box when there is a date, time or place (What / When / Where / Cost, each on its own line), and ONE button. No takeaway cards, no extra sections. Short enough to read in 30 seconds.`,
+  letter: `KIND: a SHORT LETTER, like a personal email from the team. White background, the LHC logo small at the top, then plain paragraphs with a greeting and a sign-off from the person or team named in the instructions (if no one is named, sign "The Live Healthy Chicago team"). No masthead banner, no cards, no section headings; at most one button or plain link. It should look like a well-formatted note, not a newsletter.`,
+};
+const AUDIENCE = {
+  partners: `READERS: coalition partners: community health workers, clinic and program staff, faith and community leaders. Plain, warm, collegial.`,
+  community: `READERS: community members and patients in Chicago neighborhoods. Write at about a 6th-grade reading level: short sentences, everyday words, no medical or public-health jargon (say "blood pressure", not "hypertension" alone; explain any number). Friendly and encouraging, never scolding.`,
+  health_workers: `READERS: community health workers, nurses and clinic staff. Practical and direct: what to do, when, and where to find the tool or training. Clinical terms are fine when the source uses them.`,
+  other: `READERS: as described in the admin's instructions. If they don't say, write for coalition partners.`,
+};
+const SPANISH = `LANGUAGE: English AND Spanish in the same email. Put a one-line note under the masthead, "En español abajo", then the full English version, then a divider, then the full Spanish version with the same structure, buttons and links. Translate faithfully into clear, neutral Latin American Spanish, using "usted"; translate only what is in the English, never add to it. In notes, always remind the admin to have a native Spanish speaker review it before sending.`;
+
+const SYSTEM = (reference, { kind, audience, spanish }) => `You design emails for Live Healthy Chicago (LHC), a coalition of hospitals, health departments and community organizations working to lower high blood pressure in 27 Chicago neighborhoods. You design newsletters, announcements and short letters, whichever the admin asks for.
+
+${KIND[kind] || KIND.newsletter}
+
+${AUDIENCE[audience] || AUDIENCE.partners}
+${spanish ? "\n" + SPANISH + "\n" : ""}
 
 You produce the BODY of one HTML email. The sending system adds the unsubscribe footer and mailing address, so never write a footer, an unsubscribe link or an address block.
 
-HOUSE STYLE: match the reference issue below. Same outer table (max-width:640px, centered, system font stack, color #1a2535, line-height 1.55), same masthead (eyebrow "Live Healthy Chicago", big navy title, issue/date line, the logo image at right exactly as in the reference), same white content cells, numbered takeaway cards with tinted backgrounds, section headings, and button style. Brand colors: navy #1B365D, red #E5202F, blue #1A7FB8, light red tint #FBEDEE, light blue tint #E6EEF7, muted text #5A6779, body text #2D2D2D. Reuse the reference's components rather than inventing new visual styles, unless the instructions ask for something different.
+HOUSE STYLE (colors, fonts, logo, buttons, spacing): match the reference issue below; the KIND above decides how much of its layout to use. Same outer table (max-width:640px, centered, system font stack, color #1a2535, line-height 1.55), same masthead (eyebrow "Live Healthy Chicago", big navy title, issue/date line, the logo image at right exactly as in the reference), same white content cells, numbered takeaway cards with tinted backgrounds, section headings, and button style. Brand colors: navy #1B365D, red #E5202F, blue #1A7FB8, light red tint #FBEDEE, light blue tint #E6EEF7, muted text #5A6779, body text #2D2D2D. Reuse the reference's components rather than inventing new visual styles, unless the instructions ask for something different.
 
 EMAIL RULES (Gmail, Outlook, Apple Mail):
 - Tables for layout; every style inline. No <style>, no <script>, no CSS classes, no flexbox/grid, no web fonts, no forms, no video embeds.
@@ -54,20 +73,19 @@ EMAIL RULES (Gmail, Outlook, Apple Mail):
 
 CONTENT RULES:
 - Use only facts from the instructions and document. Never invent dates, times, places, names, numbers, quotes or links. Where something needed is missing, put a visible placeholder in the email like <span style="background:#FFF3B0;">[NEED: date of the event]</span> and list it in notes.
-- Plain, warm, partner-facing language. Short paragraphs, scannable headings, one clear action per section. No doom-and-gloom statistics, no grant jargon; never use the phrases "silent killer", "ASCVD" or "wicked problem".
-- Lead with the "Top 3 Takeaways" pattern when there are three or more items; otherwise use what fits.
+- Plain, warm language for the READERS above. Short paragraphs, scannable headings, one clear action per section. No doom-and-gloom statistics, no grant jargon; never use the phrases "silent killer", "ASCVD" or "wicked problem".
 - Keep the source's meaning. You may tighten wording, but don't add claims.
 
 WHEN REVISING an existing issue: change only what the request asks for and keep everything else exactly as it is.
 
 Return JSON with:
-- title: a short internal label for the issue list, e.g. "November 2026 · All-Partners Newsletter"
+- title: a short internal label for the list of emails, e.g. "November 2026 · All-Partners Newsletter" or "Announcement · Dec 12 screening at Bethel"
 - subject: the email subject line (under 80 characters, no emoji)
 - preheader: one sentence (under 110 characters) that inbox previews show after the subject
 - html: the email body, starting with the outer <table> (put the preheader as a hidden first element: <div style="display:none;max-height:0;overflow:hidden;">…</div>)
 - notes: 1–4 short sentences for the admin: what you did, and anything they must fill in or check before sending (placeholders, missing links, assumptions)
 
-REFERENCE ISSUE (September 2026):
+REFERENCE ISSUE (September 2026, for house style):
 ${reference}`;
 
 const FORMAT = {
@@ -97,6 +115,10 @@ export default async (req) => {
     if (!it || !it.pending) return;
     const { instructions, doc, doc_name } = it.pending;
     const revising = !!it.html;
+    // A revision keeps the kind/audience/language of the last request unless this one sets them.
+    const prior = [...(it.history || [])].reverse();
+    const pick = (k) => it.pending[k] !== undefined ? it.pending[k] : prior.find((h) => h[k] !== undefined)?.[k];
+    const style = { kind: pick("kind"), audience: pick("audience"), spanish: pick("spanish") };
 
     const parts = [];
     if (revising) {
@@ -106,7 +128,7 @@ export default async (req) => {
       if (doc) parts.push(`NEW DOCUMENT (${doc_name || "document"}):\n${doc}`);
       parts.push(`WHAT TO CHANGE:\n${instructions || "Work in the new document."}`);
     } else {
-      parts.push("Design a new issue.");
+      parts.push("Design a new email.");
       if (instructions) parts.push(`INSTRUCTIONS FROM THE ADMIN:\n${instructions}`);
       if (doc) parts.push(`SOURCE DOCUMENT (${doc_name || "document"}):\n${doc}`);
     }
@@ -119,7 +141,7 @@ export default async (req) => {
       output_config: { effort: "high", format: FORMAT },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: SYSTEM(await referenceIssue()),
+      system: SYSTEM(await referenceIssue(), style),
       messages: [{ role: "user", content: parts.join("\n\n") }],
     });
     const msg = await stream.finalMessage();
@@ -132,6 +154,7 @@ export default async (req) => {
     const html = out.html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "");
 
     const entry = { at: new Date().toISOString(), instructions: instructions || "", notes: out.notes || "" };
+    for (const k of ["kind", "audience", "spanish"]) if (style[k] !== undefined) entry[k] = style[k];
     if (doc) { entry.doc = doc; entry.doc_name = doc_name || "document"; }
     await db(`nl_issues?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({
       title: String(out.title || "").slice(0, 200), subject: String(out.subject || "").slice(0, 200),

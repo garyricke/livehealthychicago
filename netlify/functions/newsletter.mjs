@@ -10,10 +10,12 @@
 //   import_portal → add everyone from the portal sign-up form
 //   unsubscribe   → {email}  manual opt-out
 //   issues        → designed issues (nl_issues) for the issue picker
-//   design        → {id?, instructions, doc_text, doc_name, gdoc_url}  start Claude designing a new issue
+//   design        → {id?, instructions, doc_text, doc_name, gdoc_url, kind?, audience?, spanish?}  start Claude designing a new issue
 //                   (no id) or revising one (id); runs in newsletter-design-background.mjs, page polls
 //   issue_get     → {id}  one designed issue (status, html, notes, history)
 //   issue_undo    → {id}  go back to the version before the last revision
+//   issue_save    → {html, subject, title?}  save a pasted email so it can be reopened/revised/sent
+//   issue_copy    → {id} or {path, title, subject}  new email that starts as a copy of an earlier one
 //   issue_archive → {id}  hide it from the picker
 //   preview       → {path | html, subject}  the exact email, footer included
 //   test          → {path | html, subject, to: "a@b.org, c@d.org"}  up to 5 addresses
@@ -75,15 +77,15 @@ async function isAdmin(req) {
 async function issueBody({ path, html, issue_id }) {
   if (issue_id) {
     const [it] = await db(`nl_issues?id=eq.${encodeURIComponent(issue_id)}&select=html,status`);
-    if (!it || !it.html) throw new Error("That designed issue isn't ready yet.");
-    if (it.status === "designing") throw new Error("Claude is still working on that issue. Wait for it to finish, then preview.");
+    if (!it || !it.html) throw new Error("That email isn't ready yet.");
+    if (it.status === "designing") throw new Error("Claude is still working on that email. Wait for it to finish, then preview.");
     return { body: it.html.trim(), source_path: `issue:${issue_id}` };
   }
   if (html && html.trim()) {
     const m = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
     return { body: (m ? m[1] : html).trim(), source_path: null };
   }
-  if (!/^\/newsletter\/[a-z0-9-]+$/.test(path || "")) throw new Error("Pick an issue from /newsletter/ or paste the email HTML.");
+  if (!/^\/newsletter\/[a-z0-9-]+$/.test(path || "")) throw new Error("Pick an email first, or paste its HTML.");
   const res = await fetch(SITE + path, { headers: { "Cache-Control": "no-cache" } });
   if (!res.ok) throw new Error(`Couldn't load ${path} (${res.status}).`);
   const page = await res.text();
@@ -324,6 +326,35 @@ export default async (req) => {
         return json({ ok: true });
       }
 
+      case "issue_save": {
+        // A finished email someone pasted in: saved so it can be reopened, revised by Claude, copied and sent.
+        const html = p.html && String(p.html).trim() ? (await issueBody({ html: String(p.html) })).body : "";
+        if (!/<(table|div|p|h1|h2)\b/i.test(html)) return fail("Paste the email's HTML first.");
+        const row = { html: html.replace(/<script[\s\S]*?<\/script>/gi, ""), subject: String(p.subject || "").trim().slice(0, 200),
+          title: String(p.title || p.subject || "Pasted email").trim().slice(0, 200), status: "ready", error: null,
+          history: [{ at: new Date().toISOString(), instructions: "Pasted in" }], updated_at: new Date().toISOString() };
+        const [made] = await db("nl_issues", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+        return json({ ok: true, id: made.id });
+      }
+
+      case "issue_copy": {
+        // Start a new email from an earlier one (one made here, or an issue on the website).
+        let src;
+        if (p.id) {
+          [src] = await db(`nl_issues?id=eq.${encodeURIComponent(p.id)}&select=title,subject,preheader,html,history`);
+          if (!src || !src.html) return fail("That email isn't ready to copy yet.");
+        } else if (p.path) {
+          const { body } = await issueBody({ path: p.path });
+          src = { title: String(p.title || p.path), subject: String(p.subject || ""), html: body };
+        } else return fail("Pick an email to copy.");
+        const kind = [...(src.history || [])].reverse().find((h) => h.kind)?.kind;
+        const row = { title: `Copy of ${src.title || "email"}`.slice(0, 200), subject: src.subject || "", preheader: src.preheader || null,
+          html: src.html, status: "ready", updated_at: new Date().toISOString(),
+          history: [{ at: new Date().toISOString(), instructions: `Copied from \u201c${(src.title || "an earlier email").slice(0, 120)}\u201d`, ...(kind ? { kind } : {}) }] };
+        const [made] = await db("nl_issues", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+        return json({ ok: true, id: made.id });
+      }
+
       case "issue_archive": {
         await db(`nl_issues?id=eq.${encodeURIComponent(p.id)}`, { method: "PATCH", body: JSON.stringify({ archived_at: new Date().toISOString() }) });
         return json({ ok: true });
@@ -345,7 +376,10 @@ export default async (req) => {
           docName = docName || "Google Doc";
         }
         if (!instructions && !doc) return fail("Tell Claude what the issue should cover, or attach a document.");
-        const pending = { instructions, doc, doc_name: docName };
+        const KINDS = ["newsletter", "announcement", "letter"], AUD = ["partners", "community", "health_workers", "other"];
+        const pending = { instructions, doc, doc_name: docName,
+          kind: KINDS.includes(p.kind) ? p.kind : undefined, audience: AUD.includes(p.audience) ? p.audience : undefined,
+          spanish: p.spanish === true ? true : undefined };
         let id = p.id;
         if (id) {
           const [it] = await db(`nl_issues?id=eq.${encodeURIComponent(id)}&select=status,updated_at`);
