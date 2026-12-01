@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suggest a Resource — Live Healthy Chicago</title>
+<meta name="description" content="Share a blood pressure resource with the Live Healthy Chicago coalition. Our team reviews every suggestion for the partner portal.">
+<link rel="canonical" href="https://livehealthychi.com/suggest">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-portal.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1B365D;--red:#E5202F;--sky:#46B7E5;--ink:#2D2D2D;--muted:#5a6475;--line:#dce3ed;--bg:#F7FAFC}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  h1,h2{font-family:'Montserrat',sans-serif;color:var(--navy);text-wrap:balance;margin:0}
+  p,li,label{text-wrap:pretty}
+  a{color:var(--navy)}
+  .top{background:var(--navy);padding:14px 20px}
+  .top a{display:inline-block}
+  .top img{height:40px;width:auto;display:block;background:#fff;border-radius:8px;padding:4px 8px}
+  main{max-width:680px;margin:0 auto;padding:36px 20px 64px}
+  h1{font-size:clamp(28px,5vw,38px);font-weight:800;line-height:1.15}
+  .lede{font-size:17px;color:var(--muted);margin:12px 0 28px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 2px 10px rgba(27,54,93,.05)}
+  .row{margin-bottom:18px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label.f{display:block;font-weight:600;font-size:14px;color:var(--navy);margin-bottom:6px}
+  .opt{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=email],input[type=url],select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(70,183,229,.2)}
+  textarea{min-height:110px;resize:vertical}
+  .hint{font-size:13px;color:var(--muted);margin-top:5px}
+  fieldset{border:0;padding:0;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;background:#fff}
+  .chips input{accent-color:var(--navy)}
+  .chips label:has(input:checked){border-color:var(--navy);background:#eef3fa}
+  button{font:inherit;font-weight:700;font-size:16px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 28px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  button:disabled{opacity:.6;cursor:wait}
+  button svg{width:20px;height:20px}
+  .err{color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:12px 14px;margin-top:16px;font-size:14px}
+  .thanks{text-align:center;padding:12px 4px}
+  .thanks svg{width:48px;height:48px;color:#1f9d55}
+  .thanks h2{font-size:26px;margin:10px 0 8px}
+  .sr{position:absolute;left:-9999px}
+  footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 40px}
+  @media (max-width:560px){.two{grid-template-columns:1fr}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header class="top"><a href="/" aria-label="Live Healthy Chicago home"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_300/lhc-brand/logo-live-healthy-chicago" alt="Live Healthy Chicago" width="150" height="40"></a></header>
+
+<main>
+  <h1>Suggest a resource for the partner&nbsp;portal</h1>
+  <p class="lede">Know a guide, video, handout or training that helps people manage blood pressure? Send it our way. Our team reviews every suggestion before it goes on the&nbsp;portal.</p>
+
+  <div class="card">
+    <form id="suggestForm" name="resource-suggestion" method="POST" action="/suggest" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
+      <input type="hidden" name="form-name" value="resource-suggestion">
+      <p class="sr"><label>Don’t fill this out: <input name="bot-field"></label></p>
+
+      <div class="row two">
+        <div><label class="f" for="name">Your name</label><input type="text" id="name" name="name" required maxlength="80" autocomplete="name"></div>
+        <div><label class="f" for="email">Your email</label><input type="email" id="email" name="email" required maxlength="120" autocomplete="email"></div>
+      </div>
+      <div class="row"><label class="f" for="organization">Organization <span class="opt">(optional)</span></label><input type="text" id="organization" name="organization" maxlength="120" autocomplete="organization"></div>
+
+      <div class="row"><label class="f" for="title">Resource title</label><input type="text" id="title" name="title" required maxlength="160"></div>
+      <div class="row">
+        <label class="f" for="link">Link to the resource</label>
+        <input type="url" id="link" name="link" maxlength="500" placeholder="https://">
+        <p class="hint">No link? Attach the file below&nbsp;instead.</p>
+      </div>
+      <div class="row">
+        <label class="f" for="file">Attach a file <span class="opt">(optional, PDF, image or slides, up to&nbsp;8&nbsp;MB)</span></label>
+        <input type="file" id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.ppt,.pptx,.doc,.docx">
+      </div>
+
+      <div class="row two">
+        <div>
+          <label class="f" for="type">What kind of resource?</label>
+          <select id="type" name="type" required>
+            <option value="" disabled selected>Choose one…</option>
+            <option>Guide or handout</option><option>Video</option><option>Training or course</option>
+            <option>Slides</option><option>Template</option><option>Graphics or social media</option>
+            <option>Website or tool</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="section">Best portal section</label>
+          <select id="section" name="section">
+            <option value="">Not sure</option>
+            <option>Clinical &amp; Technical</option><option>CHW Resources</option><option>Social Media Kit</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="row">
+        <legend class="f" style="font-weight:600;font-size:14px;color:var(--navy);margin-bottom:8px">Who is it for? <span class="opt">(check any)</span></legend>
+        <div class="chips">
+          <label><input type="checkbox" name="audience" value="Clinicians">Clinicians</label>
+          <label><input type="checkbox" name="audience" value="CHWs">CHWs</label>
+          <label><input type="checkbox" name="audience" value="Health Educators">Health&nbsp;Educators</label>
+          <label><input type="checkbox" name="audience" value="Patients & Community">Patients &amp;&nbsp;Community</label>
+          <label><input type="checkbox" name="audience" value="Comms / Social">Comms /&nbsp;Social</label>
+          <label><input type="checkbox" name="audience" value="Admin / Operations">Admin /&nbsp;Operations</label>
+        </div>
+      </fieldset>
+
+      <div class="row"><label class="f" for="why">Why would partners find it useful? <span class="opt">(optional)</span></label><textarea id="why" name="why" maxlength="1500"></textarea></div>
+
+      <button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Send suggestion</button>
+      <div id="formErr" class="err" role="alert" hidden></div>
+    </form>
+
+    <div id="thanks" class="thanks" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <h2>Thank you!</h2>
+      <p>We got your suggestion. Our team will review it and may follow up by&nbsp;email.</p>
+      <p><a href="/portal">Back to the partner portal</a></p>
+    </div>
+  </div>
+</main>
+<footer>Questions? Email <a href="mailto:LiveHealthyChi@uchicagomedicine.org">LiveHealthyChi@uchicagomedicine.org</a></footer>
+
+<script>
+document.getElementById('suggestForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var f = e.target, btn = f.querySelector('button[type=submit]'), m = document.getElementById('formErr');
+  m.hidden = true;
+  if (!f.link.value.trim() && !(f.file.files && f.file.files.length)) {
+    m.textContent = 'Please add a link or attach a file so we can see the resource.'; m.hidden = false; return;
+  }
+  if (f.file.files.length && f.file.files[0].size > 8 * 1024 * 1024) {
+    m.textContent = 'That file is over 8 MB. Please share a link to it instead.'; m.hidden = false; return;
+  }
+  btn.disabled = true;
+  try {
+    var res = await fetch('/', { method: 'POST', body: new FormData(f) });
+    if (!(res.ok || res.status === 303)) throw new Error(res.status);
+    f.hidden = true; document.getElementById('thanks').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    btn.disabled = false;
+    m.innerHTML = 'Sorry, that didn’t go through. Please try again, or email it to <a href="mailto:LiveHealthyChi@uchicagomedicine.org">LiveHealthyChi@uchicagomedicine.org</a>.';
+    m.hidden = false;
+  }
+});
+</script>
+</body>
+</html>

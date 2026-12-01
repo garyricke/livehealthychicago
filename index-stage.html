@@ -1127,6 +1127,119 @@ let it drop on you`;
       );
     }
 
+    // ── Radio Spots (digital audio ads, Nov 2026 — from Jonah/Ofu) ──
+    const RADIO_SPOTS = [
+      {
+        id: 'mom',
+        title: 'Mom',
+        line: 'A mother’s reminder, between errands.',
+        img: 'lhc-ads/mom-visual',
+        alt: 'A woman at a Cottage Grove bus stop speaks into her phone: “Girl, check your blood pressure…”',
+        audio: 'https://res.cloudinary.com/dsbllwpbh/video/upload/v1796139630/lhc-ads/mom-30s.mp3',
+      },
+      {
+        id: 'bestie',
+        title: 'Bestie',
+        line: 'The friend who always tells it straight.',
+        img: 'lhc-ads/bestie-visual',
+        alt: 'A young woman at a Cottage Grove bus stop sends a voice memo: “Girl, check your blood pressure…”',
+        audio: 'https://res.cloudinary.com/dsbllwpbh/video/upload/v1796139631/lhc-ads/bestie-30s.mp3',
+      },
+    ];
+    const cldAd = (id, w) => `https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_${w}/${id}`;
+
+    const PlayIcon = ({ className, style }) => (
+      <svg className={className} style={style} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
+    );
+    const PauseIcon = ({ className, style }) => (
+      <svg className={className} style={style} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    );
+
+    function RadioSpotCard({ spot, colors, playingId, setPlayingId }) {
+      const audioRef = React.useRef(null);
+      const playing = playingId === spot.id;
+
+      // Only one spot plays at a time
+      React.useEffect(() => {
+        if (!playing && audioRef.current && !audioRef.current.paused) audioRef.current.pause();
+      }, [playing]);
+
+      const toggle = () => {
+        const a = audioRef.current;
+        if (!a) return;
+        if (a.paused) { a.play().catch(() => {}); } else { a.pause(); }
+      };
+
+      return (
+        <figure className="rounded-3xl overflow-hidden bg-white" style={{ boxShadow: '0 10px 30px rgba(27,54,93,0.10)', margin: 0 }}>
+          <button type="button" onClick={toggle} className="relative block w-full group"
+                  aria-label={`${playing ? 'Pause' : 'Play'} the “${spot.title}” radio spot`}
+                  style={{ aspectRatio: '3 / 2', cursor: 'pointer', border: 0, padding: 0, background: colors.trustNavy }}>
+            <img src={cldAd(spot.img, 800)}
+                 srcSet={`${cldAd(spot.img, 480)} 480w, ${cldAd(spot.img, 800)} 800w, ${cldAd(spot.img, 1200)} 1200w`}
+                 sizes="(min-width: 768px) 480px, 100vw"
+                 alt={spot.alt} loading="lazy" width="1536" height="1024"
+                 className="w-full h-full object-cover block" />
+            <span className="absolute" style={{ top: 16, right: 16 }}>
+              <span className="flex items-center justify-center rounded-full transition-transform group-hover:scale-110"
+                    style={{ width: 60, height: 60, backgroundColor: playing ? colors.trustNavy : colors.starRed, color: '#fff', boxShadow: '0 6px 20px rgba(0,0,0,0.35)' }}>
+                {playing ? <PauseIcon className="w-7 h-7" /> : <PlayIcon className="w-7 h-7" style={{ marginLeft: 3 }} />}
+              </span>
+            </span>
+          </button>
+          <figcaption className="p-6">
+            <div className="flex items-baseline justify-between gap-3 mb-1">
+              <h3 className="text-2xl font-bold" style={{ fontFamily: "'Montserrat', sans-serif", color: colors.trustNavy, textWrap: 'balance' }}>
+                “{spot.title}”
+              </h3>
+              <span className="text-sm font-semibold whitespace-nowrap" style={{ color: colors.starRed, fontFamily: "'Poppins', sans-serif" }}>
+                30&nbsp;sec
+              </span>
+            </div>
+            <p className="mb-4" style={{ color: colors.charcoal, opacity: 0.75, fontFamily: "'Open Sans', sans-serif", textWrap: 'pretty' }}>
+              {spot.line}
+            </p>
+            <audio ref={audioRef} controls preload="none" src={spot.audio} className="w-full"
+                   onPlay={() => setPlayingId(spot.id)}
+                   onPause={() => { if (playingId === spot.id) setPlayingId(null); }}
+                   onEnded={() => setPlayingId(null)}>
+              Your browser can’t play this audio.
+            </audio>
+          </figcaption>
+        </figure>
+      );
+    }
+
+    function RadioSpotsSection({ colors }) {
+      const [headerRef, headerVisible] = useInView();
+      const [playingId, setPlayingId] = React.useState(null);
+      return (
+        <section id="radio" className="py-24" style={{ backgroundColor: colors.softCloud }}>
+          <div className="max-w-5xl mx-auto px-6">
+            <div ref={headerRef} className={`text-center mb-12 fade-up ${headerVisible ? 'visible' : ''}`}>
+              <span className="font-semibold tracking-wide text-sm uppercase mb-4 block"
+                    style={{ color: colors.starRed, fontFamily: "'Poppins', sans-serif" }}>
+                On the Air
+              </span>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4"
+                  style={{ fontFamily: "'Montserrat', sans-serif", color: colors.trustNavy, textWrap: 'balance' }}>
+                Hear Our Radio&nbsp;Spots
+              </h2>
+              <p className="text-xl max-w-2xl mx-auto"
+                 style={{ color: colors.charcoal, opacity: 0.75, fontFamily: "'Open Sans', sans-serif", textWrap: 'pretty' }}>
+                Two 30-second spots now playing across Chicago, voiced by members of the Rush team. Tap a photo to&nbsp;listen.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {RADIO_SPOTS.map(s => (
+                <RadioSpotCard key={s.id} spot={s} colors={colors} playingId={playingId} setPlayingId={setPlayingId} />
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     // ── Life Expectancy Chart Component ──
     function LifeExpectancyChart({ isVisible, colors }) {
       const canvasRef = React.useRef(null);
@@ -5860,6 +5973,9 @@ And that is how we overcome high blood pressure. They'll tell you about food and
 
           {/* ── Watch Their Stories ── */}
           <VideoStoriesSection colors={colors} />
+
+          {/* ── Radio Spots ── */}
+          <RadioSpotsSection colors={colors} />
 
           {/* ── Pressure Drop Campaign ── */}
           <section className="py-24 overflow-hidden" style={{ backgroundColor: colors.vitalityYellow, display: 'none' }}>

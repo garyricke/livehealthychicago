@@ -155,7 +155,7 @@ footer a{color:var(--navy);font-weight:700;text-decoration:none;}
 
 <!-- Netlify Forms: static twin so the crawler registers the form -->
 <form name="why-chi" data-netlify="true" netlify-honeypot="bot-field" hidden>
-  <input type="text" name="why"><input type="text" name="pick"><input type="text" name="name"><input type="text" name="zip"><input type="email" name="email"><input type="text" name="lang"><input type="text" name="bot-field">
+  <input type="text" name="why"><input type="text" name="pick"><input type="text" name="name"><input type="text" name="zip"><input type="email" name="email"><input type="text" name="lang"><input type="text" name="utm_source"><input type="text" name="utm_medium"><input type="text" name="utm_campaign"><input type="text" name="utm_content"><input type="text" name="bot-field">
 </form>
 
 <header class="bar">
@@ -224,6 +224,7 @@ footer a{color:var(--navy);font-weight:700;text-decoration:none;}
       <input type="hidden" name="form-name" value="why-chi">
       <input type="hidden" name="lang" id="langField" value="en">
       <input type="hidden" name="pick" id="pickField" value="">
+      <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value=""><input type="hidden" name="utm_content" value="">
       <p class="sr"><label>Don’t fill this out: <input name="bot-field"></label></p>
       <div class="why-col">
         <label class="step-lbl" for="whyInput"><b>1</b><span data-i18n="s1">My why</span></label>
@@ -404,6 +405,14 @@ document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',
   const p=new URL(location).searchParams.get('lang'); let saved=null; try{saved=localStorage.getItem('lhc_lang');}catch(e){}
   const nav=(navigator.language||'').toLowerCase().startsWith('es')?'es':null;
   setLang(p || saved || nav || 'en');
+})();
+
+/* ---- ad attribution: keep the ad's utm_* for this visit and send them with the form ---- */
+(function(){
+  const K=['utm_source','utm_medium','utm_campaign','utm_content'], q=new URL(location).searchParams;
+  let v={}; try{v=JSON.parse(sessionStorage.getItem('lhc_utm')||'{}');}catch(e){}
+  if(K.some(k=>q.get(k))){ v={}; K.forEach(k=>{ if(q.get(k)) v[k]=q.get(k).slice(0,80); }); try{sessionStorage.setItem('lhc_utm',JSON.stringify(v));}catch(e){} }
+  const f=document.getElementById('whyForm'); K.forEach(k=>{ if(v[k]) f.elements[k].value=v[k]; });
 })();
 
 /* ---- pick one (single select; stored in English so results compare across languages) ---- */
