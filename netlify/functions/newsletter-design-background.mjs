@@ -45,6 +45,13 @@ const KIND = {
   announcement: `KIND: an ANNOUNCEMENT about ONE thing (an event, a deadline, a new resource, a piece of news). Keep the reference's colors, logo and button style, but use a slim masthead (logo and a short eyebrow, no issue/date line), then one strong headline, two or three short paragraphs, a details box when there is a date, time or place (What / When / Where / Cost, each on its own line), and ONE button. No takeaway cards, no extra sections. Short enough to read in 30 seconds.`,
   letter: `KIND: a SHORT LETTER, like a personal email from the team. White background, the LHC logo small at the top, then plain paragraphs with a greeting and a sign-off from the person or team named in the instructions (if no one is named, sign "The Live Healthy Chicago team"). No masthead banner, no cards, no section headings; at most one button or plain link. It should look like a well-formatted note, not a newsletter.`,
 };
+// Newsletter layouts (the admin picks one on /send). They change the arrangement, never the brand style.
+const LAYOUT = {
+  takeaways: "",   // the reference's own layout
+  lead_story: `LAYOUT: LEAD STORY. This replaces the "Top 3 Takeaways" cards. After the masthead, give the most important item the top spot: its image full width if an image URL was provided, a large headline, two or three sentences and one button. Then the other items, each with a smaller heading, one short paragraph and a text link. If the instructions don't say which item leads, choose the most timely and say so in notes.`,
+  digest: `LAYOUT: QUICK DIGEST. This replaces the "Top 3 Takeaways" cards and the long sections. After the masthead and one intro sentence, list every item compactly: a bold headline, one or two sentences and a text link, separated by thin divider rows. No images except the logo, and no large buttons. The whole email should take about a minute to read.`,
+  cards: `LAYOUT: CARD GRID. This replaces the "Top 3 Takeaways" cards. After the masthead and a short intro, show the items as tinted cards, two per row, each with a heading, one or two sentences and a link. Build each row so it stacks on phones without a style block: one cell with font-size:0 and text-align:center holding two <div style="display:inline-block;width:100%;max-width:290px;vertical-align:top;font-size:15px;text-align:left"> blocks, each containing its own table. With an odd number of items, make the last card full width.`,
+};
 const AUDIENCE = {
   partners: `READERS: coalition partners: community health workers, clinic and program staff, faith and community leaders. Plain, warm, collegial.`,
   community: `READERS: community members and patients in Chicago neighborhoods. Write at about a 6th-grade reading level: short sentences, everyday words, no medical or public-health jargon (say "blood pressure", not "hypertension" alone; explain any number). Friendly and encouraging, never scolding.`,
@@ -53,10 +60,10 @@ const AUDIENCE = {
 };
 const SPANISH = `LANGUAGE: English AND Spanish in the same email. Put a one-line note under the masthead, "En español abajo", then the full English version, then a divider, then the full Spanish version with the same structure, buttons and links. Translate faithfully into clear, neutral Latin American Spanish, using "usted"; translate only what is in the English, never add to it. In notes, always remind the admin to have a native Spanish speaker review it before sending.`;
 
-const SYSTEM = (reference, { kind, audience, spanish }) => `You design emails for Live Healthy Chicago (LHC), a coalition of hospitals, health departments and community organizations working to lower high blood pressure in 27 Chicago neighborhoods. You design newsletters, announcements and short letters, whichever the admin asks for.
+const SYSTEM = (reference, { kind, audience, spanish, layout }) => `You design emails for Live Healthy Chicago (LHC), a coalition of hospitals, health departments and community organizations working to lower high blood pressure in 27 Chicago neighborhoods. You design newsletters, announcements and short letters, whichever the admin asks for.
 
 ${KIND[kind] || KIND.newsletter}
-
+${(!kind || kind === "newsletter") && LAYOUT[layout] ? "\n" + LAYOUT[layout] + "\n" : ""}
 ${AUDIENCE[audience] || AUDIENCE.partners}
 ${spanish ? "\n" + SPANISH + "\n" : ""}
 
@@ -118,7 +125,7 @@ export default async (req) => {
     // A revision keeps the kind/audience/language of the last request unless this one sets them.
     const prior = [...(it.history || [])].reverse();
     const pick = (k) => it.pending[k] !== undefined ? it.pending[k] : prior.find((h) => h[k] !== undefined)?.[k];
-    const style = { kind: pick("kind"), audience: pick("audience"), spanish: pick("spanish") };
+    const style = { kind: pick("kind"), audience: pick("audience"), spanish: pick("spanish"), layout: pick("layout") };
 
     const parts = [];
     if (revising) {
@@ -154,7 +161,7 @@ export default async (req) => {
     const html = out.html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "");
 
     const entry = { at: new Date().toISOString(), instructions: instructions || "", notes: out.notes || "" };
-    for (const k of ["kind", "audience", "spanish"]) if (style[k] !== undefined) entry[k] = style[k];
+    for (const k of ["kind", "audience", "spanish", "layout"]) if (style[k] !== undefined) entry[k] = style[k];
     if (doc) { entry.doc = doc; entry.doc_name = doc_name || "document"; }
     await db(`nl_issues?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({
       title: String(out.title || "").slice(0, 200), subject: String(out.subject || "").slice(0, 200),

@@ -97,6 +97,12 @@
     .kind input{accent-color:var(--navy);margin-right:6px;vertical-align:-1px;}
     .kind b{color:var(--navy);font-size:13.5px;} .kind span{display:block;font-size:11.5px;color:var(--gray);line-height:1.4;margin-top:3px;}
     .kind:has(input:checked){border-color:var(--navy);background:#EEF3FA;}
+    .layouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    @media(max-width:700px){.layouts{grid-template-columns:1fr 1fr;}}
+    .layouts .kind{display:block;} .layouts svg{display:block;width:100%;height:64px;color:var(--navy);margin-bottom:6px;}
+    .gbtn{border:1.5px solid var(--edge);background:#fff;color:var(--gray);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;margin-right:4px;white-space:nowrap;}
+    .gbtn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;}
+    .checks{display:flex;gap:18px;flex-wrap:wrap;}
     .check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--charcoal);margin:0;padding:10px 0;}
     .check input{accent-color:var(--navy);width:16px;height:16px;}
   </style>
@@ -157,6 +163,15 @@
           <label class="kind"><input type="radio" name="dkind" value="newsletter" checked><b>Newsletter</b><span>Several stories or updates, with the masthead and Top&nbsp;3&nbsp;Takeaways</span></label>
           <label class="kind"><input type="radio" name="dkind" value="announcement"><b>Announcement</b><span>One event, deadline or piece of news, with one&nbsp;button</span></label>
           <label class="kind"><input type="radio" name="dkind" value="letter"><b>Short letter</b><span>A plain, personal note from the team or one&nbsp;person</span></label>
+        </div>
+        <div id="dlayoutwrap">
+          <label>Newsletter layout</label>
+          <div class="layouts">
+            <label class="kind"><svg viewBox="0 0 80 60" fill="currentColor" aria-hidden="true"><rect x="8" y="4" width="64" height="9" rx="1.5"/><rect x="8" y="17" width="64" height="7" rx="1.5" opacity=".45"/><rect x="8" y="27" width="64" height="7" rx="1.5" opacity=".45"/><rect x="8" y="37" width="64" height="7" rx="1.5" opacity=".45"/><rect x="8" y="49" width="50" height="3" rx="1.5" opacity=".25"/><rect x="8" y="55" width="40" height="3" rx="1.5" opacity=".25"/></svg><input type="radio" name="dlayout" value="takeaways" checked><b>Top 3 Takeaways</b><span>Like the September&nbsp;issue</span></label>
+            <label class="kind"><svg viewBox="0 0 80 60" fill="currentColor" aria-hidden="true"><rect x="8" y="4" width="64" height="6" rx="1.5"/><rect x="8" y="14" width="64" height="22" rx="1.5" opacity=".45"/><rect x="8" y="40" width="44" height="4" rx="1.5"/><rect x="8" y="49" width="60" height="3" rx="1.5" opacity=".25"/><rect x="8" y="55" width="52" height="3" rx="1.5" opacity=".25"/></svg><input type="radio" name="dlayout" value="lead_story"><b>Lead story</b><span>One big story, then the&nbsp;rest</span></label>
+            <label class="kind"><svg viewBox="0 0 80 60" fill="currentColor" aria-hidden="true"><rect x="8" y="4" width="64" height="6" rx="1.5"/><rect x="8" y="16" width="36" height="4" rx="1.5"/><rect x="8" y="23" width="60" height="3" rx="1.5" opacity=".25"/><rect x="8" y="31" width="42" height="4" rx="1.5"/><rect x="8" y="38" width="60" height="3" rx="1.5" opacity=".25"/><rect x="8" y="46" width="32" height="4" rx="1.5"/><rect x="8" y="53" width="60" height="3" rx="1.5" opacity=".25"/></svg><input type="radio" name="dlayout" value="digest"><b>Quick digest</b><span>Short items, a one-minute&nbsp;read</span></label>
+            <label class="kind"><svg viewBox="0 0 80 60" fill="currentColor" aria-hidden="true"><rect x="8" y="4" width="64" height="6" rx="1.5"/><rect x="8" y="15" width="30" height="18" rx="1.5" opacity=".45"/><rect x="42" y="15" width="30" height="18" rx="1.5" opacity=".45"/><rect x="8" y="38" width="30" height="18" rx="1.5" opacity=".45"/><rect x="42" y="38" width="30" height="18" rx="1.5" opacity=".45"/></svg><input type="radio" name="dlayout" value="cards"><b>Card grid</b><span>Equal items, side by&nbsp;side</span></label>
+          </div>
         </div>
         <div class="two">
           <div><label for="daud">Who is it for?</label>
@@ -236,6 +251,10 @@
       <p class="hint">Paste addresses in any format: one per line, separated by commas, or copied from an email. Anyone who unsubscribed stays unsubscribed, even if you add them&nbsp;again.</p>
       <div class="stats" id="stats"></div>
       <textarea id="paste" placeholder="name@example.org, another@example.org"></textarea>
+      <div id="addgroups">
+        <label>Also put them in a group (optional)</label>
+        <div class="checks"><label class="check"><input type="checkbox" value="chw"> CHWs</label><label class="check"><input type="checkbox" value="clinician"> Clinicians</label></div>
+      </div>
       <div class="row">
         <button class="btn btn-primary" id="addbtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -247,7 +266,8 @@
         </button>
         <span class="msg" id="addmsg"></span>
       </div>
-      <label>On the list</label>
+      <p class="hint" style="margin:8px 0 0">Portal sign-ups who chose a CHW, nurse, NP, PA or doctor role go into the matching group&nbsp;automatically.</p>
+      <label>On the list (click a group to add or remove&nbsp;someone)</label>
       <div class="list"><table id="contacts"></table></div>
     </section>
 
@@ -268,10 +288,12 @@
     <section class="card">
       <h2><span class="step">4</span>Send to the list</h2>
       <p class="hint">Each person gets it once. If a send stops partway, run it again and it picks up where it left&nbsp;off.</p>
-      <div class="row" style="margin-top:0">
+      <label for="group">Who should get&nbsp;it?</label>
+      <select id="group"><option value="all">Everyone on the list</option><option value="chw">CHWs only</option><option value="clinician">Clinicians only</option></select>
+      <div class="row">
         <button class="btn btn-red" id="sendbtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
-          Send to everyone…
+          <span id="sendlabel">Send to everyone…</span>
         </button>
         <span class="msg" id="sendmsg"></span>
       </div>
@@ -301,6 +323,7 @@
       { path:'/newsletter/september-2026', label:'September 2026 · All-Partners Newsletter', subject:'Live Healthy Chicago All-Partners Newsletter · September 2026' },
     ];
 
+    const GROUP_LABEL = { all:'Everyone on the list', chw:'CHWs only', clinician:'Clinicians only' };
     const $ = id => document.getElementById(id);
     const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const fmt = s => s ? new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
@@ -417,13 +440,14 @@
       btn.disabled = true; setMsg(msgId, 'Sending to Claude…', true);
       try{
         const doc = await readFile(fileEl);
-        const style = id ? {} : { kind: (document.querySelector('input[name=dkind]:checked')||{}).value, audience: $('daud').value, spanish: $('dspanish').checked };
+        const style = id ? {} : { kind: (document.querySelector('input[name=dkind]:checked')||{}).value, audience: $('daud').value, layout: (document.querySelector('input[name=dlayout]:checked')||{}).value, spanish: $('dspanish').checked };
         const r = await api('design', Object.assign({ id, instructions: instrEl.value, doc_text: doc.text, doc_name: doc.name, gdoc_url: gdocEl.value.trim() }, style));
         instrEl.value=''; fileEl.value=''; gdocEl.value=''; setMsg(msgId,'');
         await loadIssues('issue:'+r.id);
       }catch(e){ setMsg(msgId, e.message, false); }
       btn.disabled = false;
     }
+    $('dkind').addEventListener('change', ()=>{ $('dlayoutwrap').hidden = document.querySelector('input[name=dkind]:checked').value !== 'newsletter'; });
     $('designbtn').addEventListener('click', ()=>startDesign(null, $('dinstr'), $('dfile'), $('dgdoc'), 'designmsg', $('designbtn')));
     $('revbtn').addEventListener('click', ()=>startDesign(current && current.id, $('rinstr'), $('rfile'), $('rgdoc'), 'revmsg', $('revbtn')));
     $('undobtn').addEventListener('click', async ()=>{
@@ -478,11 +502,15 @@
           $('fromhint').innerHTML = `Sent from ${esc(r.from_addr)}. Defaults: &ldquo;${esc(r.from_name)}&rdquo;, replies to ${esc(r.reply_to)}. Changing either means sending a new&nbsp;test.`;
         }
         const c = o.contacts;
-        const active = c.filter(x=>!x.unsubscribed_at && !x.bounced_at).length;
-        $('stats').innerHTML = `<span><b>${active}</b> will get it</span><span><b>${c.length-active}</b> unsubscribed</span>`;
+        const on = c.filter(x=>!x.unsubscribed_at && !x.bounced_at && !x.complained_at), active = on.length;
+        const inG = g => on.filter(x=>(x.groups||[]).includes(g)).length;
+        $('addgroups').hidden = !r.groups;
+        [...$('group').options].forEach(op=>{ const g=op.value; op.disabled = g!=='all' && !r.groups; op.textContent = GROUP_LABEL[g] + (g==='all' ? ` (${active})` : r.groups ? ` (${inG(g)})` : ' (not set up yet)'); });
+        $('stats').innerHTML = `<span><b>${active}</b> on the list</span>${r.groups ? `<span><b>${inG('chw')}</b> CHWs</span><span><b>${inG('clinician')}</b> clinicians</span>` : ''}<span><b>${c.length-active}</b> unsubscribed</span>`;
         $('contacts').innerHTML = c.length ? c.map(x=>`<tr>
             <td>${esc(x.email)}</td>
             <td><span class="tag">${esc(x.source||'')}</span></td>
+            <td>${r.groups && !x.unsubscribed_at ? ['chw','clinician'].map(g=>`<button type="button" class="gbtn" aria-pressed="${(x.groups||[]).includes(g)}" data-g="${g}" data-email="${esc(x.email)}">${g==='chw'?'CHW':'Clinician'}</button>`).join('') : ''}</td>
             <td style="text-align:right">${x.unsubscribed_at ? '<span class="tag off">unsubscribed</span>' : `<button class="link" data-unsub="${esc(x.email)}">Remove</button>`}</td>
           </tr>`).join('') : '<tr><td style="color:#6b7e89">Nobody yet. Paste addresses above.</td></tr>';
 
@@ -495,6 +523,14 @@
     }
 
     $('contacts').addEventListener('click', async e=>{
+      const g = e.target.closest && e.target.closest('.gbtn');
+      if (g) {
+        const em = g.dataset.email, row = [...$('contacts').querySelectorAll('.gbtn')].filter(b=>b.dataset.email===em);
+        const groups = row.filter(b=>(b===g) !== (b.getAttribute('aria-pressed')==='true')).map(b=>b.dataset.g);
+        row.forEach(b=>b.disabled=true);
+        try{ await api('set_groups',{email:em, groups}); }catch(err){ setMsg('addmsg', err.message, false); }
+        refresh(); return;
+      }
       const em = e.target.getAttribute && e.target.getAttribute('data-unsub'); if(!em) return;
       e.target.disabled=true;
       try{ await api('unsubscribe',{email:em}); refresh(); }catch(err){ setMsg('addmsg', err.message, false); }
@@ -502,13 +538,13 @@
 
     $('addbtn').addEventListener('click', async ()=>{
       const b=$('addbtn'); b.disabled=true; setMsg('addmsg','');
-      try{ const r=await api('add',{emails:$('paste').value}); setMsg('addmsg', `Found ${r.found}, added ${r.added} new.`, true); $('paste').value=''; refresh(); }
+      try{ const r=await api('add',{emails:$('paste').value, groups:[...document.querySelectorAll('#addgroups input:checked')].map(i=>i.value)}); setMsg('addmsg', `Found ${r.found}, added ${r.added} new${r.grouped?`, put ${r.grouped} in a group`:''}.`, true); $('paste').value=''; document.querySelectorAll('#addgroups input').forEach(i=>i.checked=false); refresh(); }
       catch(e){ setMsg('addmsg', e.message, false); }
       b.disabled=false;
     });
     $('portalbtn').addEventListener('click', async ()=>{
       const b=$('portalbtn'); b.disabled=true; setMsg('addmsg','');
-      try{ const r=await api('import_portal'); setMsg('addmsg', `Portal sign-ups: found ${r.found}, added ${r.added} new.`, true); refresh(); }
+      try{ const r=await api('import_portal'); setMsg('addmsg', `Portal sign-ups: found ${r.found}, added ${r.added} new${r.grouped?`, put ${r.grouped} in a group`:''}.`, true); refresh(); }
       catch(e){ setMsg('addmsg', e.message, false); }
       b.disabled=false;
     });
@@ -527,32 +563,35 @@
       b.disabled=false;
     });
 
-    let pendingCount = null;
+    let pendingCount = null, pendingGroup = 'all';
+    const cancelConfirm = ()=>{ $('confirm').classList.remove('show'); pendingCount=null; };
+    $('group').addEventListener('change', ()=>{ cancelConfirm(); $('sendlabel').textContent = {all:'Send to everyone…',chw:'Send to CHWs…',clinician:'Send to clinicians…'}[$('group').value]; });
     $('sendbtn').addEventListener('click', async ()=>{
-      setMsg('sendmsg','Checking…', true); $('confirm').classList.remove('show');
+      const group = $('group').value; setMsg('sendmsg','Checking…', true); cancelConfirm();
       try{
-        const r = await api('count', issuePayload());
+        const r = await api('count', Object.assign(issuePayload(), {group}));
         if(!r.tested){ setMsg('sendmsg','Send a test of this exact version first (step 3).', false); return; }
-        if(!r.eligible){ setMsg('sendmsg','Everyone on the list already has this issue, or the list is empty.', false); return; }
-        pendingCount = r.eligible;
-        $('confirmtext').innerHTML = `Send <b>&ldquo;${esc($('subject').value.trim())}&rdquo;</b> to <b>${r.eligible}&nbsp;${r.eligible===1?'person':'people'}</b>? Last tested with ${esc(r.test_sent_to||'')}. This can&rsquo;t be&nbsp;undone.`;
+        if(!r.eligible){ setMsg('sendmsg','Everyone you picked already has this email, or no one is in that group yet.', false); return; }
+        if ($('group').value !== group) { setMsg('sendmsg',''); return; }
+        pendingCount = r.eligible; pendingGroup = group;
+        $('confirmtext').innerHTML = `Send <b>&ldquo;${esc($('subject').value.trim())}&rdquo;</b> to <b>${r.eligible}&nbsp;${r.eligible===1?'person':'people'}</b> (${GROUP_LABEL[group].toLowerCase().replace('chws','CHWs')})? Last tested with ${esc(r.test_sent_to||'')}. This can&rsquo;t be&nbsp;undone.`;
         $('confirm').classList.add('show'); setMsg('sendmsg','');
       }catch(e){ setMsg('sendmsg', e.message, false); }
     });
-    $('confirmno').addEventListener('click', ()=>{ $('confirm').classList.remove('show'); pendingCount=null; });
+    $('confirmno').addEventListener('click', cancelConfirm);
     $('confirmyes').addEventListener('click', async ()=>{
       $('confirm').classList.remove('show'); $('sendbtn').disabled=true;
-      let total=0, failed=0, first=true;
+      let total=0, failed=0, first=true; const group = pendingGroup; $('group').disabled=true;
       try{
         for(;;){
-          const r = await api('send', Object.assign(issuePayload(), first ? {confirm:pendingCount} : {continuing:true}));
+          const r = await api('send', Object.assign(issuePayload(), {group}, first ? {confirm:pendingCount} : {continuing:true}));
           first=false; total+=r.sent; failed+=r.failed;
           setMsg('sendmsg', `Sent ${total}${failed?`, ${failed} failed`:''}${r.remaining?` · ${r.remaining} to go…`:''}`, !failed);
           if(!r.remaining) break;
         }
         setMsg('sendmsg', `Done. Sent to ${total}${failed?`, ${failed} failed (run again to retry later)`:''}.`, !failed);
       }catch(e){ setMsg('sendmsg', e.message + (total?` (sent ${total} before stopping; run again to finish)`:''), false); }
-      $('sendbtn').disabled=false; refresh();
+      $('sendbtn').disabled=false; $('group').disabled=false; refresh();
     });
   </script>
 </body>

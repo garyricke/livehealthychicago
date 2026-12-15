@@ -8,7 +8,7 @@
 //    they're left out here to avoid double emails. New forms go through Resend
 //    because since Nov 3, 2026 Netlify notifications can only reach team members.
 // 3. Sends a portal sign-up its confirmation email (the portal page promises one).
-//    PORTAL_CONFIRM_LIVE gates it: while false, only ORBIS-TEST sign-ups get it.
+//    PORTAL_CONFIRM_LIVE gates it: if set to false, only ORBIS-TEST sign-ups get it.
 //
 // Environment variables (Netlify UI, never committed):
 //   SUPABASE_URL, SUPABASE_SERVICE_KEY   Supabase insert (service role)
@@ -27,8 +27,8 @@ const SUBJECT_LABEL = {
   'resource-suggestion': 'New portal resource suggestion',
 };
 
-// Flip to true once the team approves the confirmation email's wording.
-const PORTAL_CONFIRM_LIVE = false;
+// On since 2026-12-15 (wording reviewed at the 12/1 check-in). Set to false to pause it.
+const PORTAL_CONFIRM_LIVE = true;
 const PORTAL_PASSWORD = 'lhcpartners2026'; // already shown on the portal's confirmation screen
 
 // A submission whose name starts with this goes only to FORM_COPY_TO (live end-to-end tests).
