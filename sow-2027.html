@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>2027 Statement of Work — Live Healthy Chicago</title>
+  <link rel="canonical" href="https://livehealthychi.com/sow-2027">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dsbllwpbh/image/upload/v1771612857/favicon-live-healthy-chicago_e7o6el.png">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #1B365D;
+      --blue:    #46B7E5;
+      --teal:    #48C9B0;
+      --red:     #E5202F;
+      --yellow:  #FFB81C;
+      --green:   #48BB78;
+      --charcoal:#2D2D2D;
+      --gray:    #64748b;
+      --muted:   #94a3b8;
+      --bg:      #F0F4F8;
+      --surface: #fff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Open Sans', sans-serif; background: var(--bg); color: var(--charcoal); -webkit-font-smoothing: antialiased; }
+    h1,h2,h3,h4,h5 { font-family: 'Montserrat', sans-serif; }
+
+    /* ── Gate ─────────────────────────────────────────── */
+    #gate {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0f1f3d 0%, #1B365D 60%, #0d2847 100%);
+    }
+    #gate.fade-out { opacity: 0; transition: opacity 0.45s ease; pointer-events: none; }
+    .gate-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(16px); border-radius: 20px;
+      padding: 48px 40px; width: 100%; max-width: 380px; text-align: center;
+    }
+    .gate-logo { height: 44px; margin: 0 auto 28px; }
+    .gate-card h2 { color: #fff; font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; }
+    .gate-card p { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 24px; }
+    .gate-input {
+      width: 100%; padding: 13px 16px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 0.95rem; font-family: inherit; outline: none; margin-bottom: 12px;
+    }
+    .gate-input::placeholder { color: rgba(255,255,255,0.4); }
+    .gate-input:focus { border-color: var(--blue); background: rgba(255,255,255,0.12); }
+    .gate-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px; cursor: pointer;
+      background: var(--blue); color: #06263c; font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem; font-weight: 700; transition: filter 0.2s;
+    }
+    .gate-btn:hover { filter: brightness(1.08); }
+    .gate-error { color: #ff8f8f; font-size: 0.85rem; min-height: 18px; margin: 12px 0 0; }
+
+    /* ── Nav ──────────────────────────────────────────── */
+    .site-nav {
+      background: var(--navy); padding: 12px 28px;
+      display: flex; align-items: center; gap: 16px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-logo { height: 30px; display: block; }
+    .nav-pill {
+      font-family: 'Montserrat', sans-serif; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: #fff; background: rgba(255,255,255,0.14);
+      padding: 5px 11px; border-radius: 999px;
+    }
+    .nav-home {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,0.75); text-decoration: none;
+      font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 600;
+    }
+    .nav-home:hover { color: #fff; }
+
+    /* ── Action bar (not copied) ──────────────────────── */
+    .action-bar {
+      max-width: 880px; margin: 24px auto 0; padding: 0 24px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: none; border-radius: 9px; cursor: pointer;
+      padding: 11px 18px; font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem; font-weight: 700; transition: filter 0.2s, transform 0.06s;
+    }
+    .act-btn:active { transform: translateY(1px); }
+    .act-btn.primary { background: var(--navy); color: #fff; }
+    .act-btn.primary:hover { filter: brightness(1.15); }
+    .act-btn.ghost { background: #fff; color: var(--navy); border: 1px solid #dce3ed; }
+    .act-btn.ghost:hover { border-color: var(--blue); }
+    #copy-status { font-size: 0.82rem; color: var(--gray); }
+
+    /* ── Paper sheet ──────────────────────────────────── */
+    .sheet-wrap { max-width: 880px; margin: 18px auto 64px; padding: 0 24px; }
+    .sheet {
+      background: var(--surface); border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 56px 60px; box-shadow: 0 2px 18px rgba(27,54,93,0.06);
+    }
+    @media (max-width: 640px) {
+      .sheet { padding: 32px 24px; }
+      .action-bar { padding: 0 16px; }
+      .sheet-wrap { padding: 0 16px; }
+    }
+
+    /* ── Print ────────────────────────────────────────── */
+    @media print {
+      body { background: #fff; }
+      #gate, .site-nav, .action-bar, .plan { display: none !important; }
+      #app { display: block !important; }
+      .sheet-wrap { max-width: none; margin: 0; padding: 0; }
+      .sheet { border: none; border-radius: 0; box-shadow: none; padding: 0; }
+    }
+  
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    /* ── Plan overview (not part of the contract) ─────── */
+    .plan { max-width: 880px; margin: 28px auto 0; padding: 0 24px; }
+    .plan-eyebrow { font-family:'Montserrat',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gray); margin-bottom:8px; }
+    .plan h1 { font-size:1.9rem; font-weight:900; color:var(--navy); margin-bottom:10px; }
+    .plan-lede { font-size:1rem; color:var(--charcoal); line-height:1.6; max-width:680px; margin-bottom:22px; }
+    .glance { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+    .glance div { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 18px; }
+    .glance .k { font-family:'Montserrat',sans-serif; font-size:0.68rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:var(--gray); }
+    .glance .v { font-family:'Montserrat',sans-serif; font-size:1.25rem; font-weight:800; color:var(--navy); margin-top:4px; }
+    .glance .s { font-size:0.8rem; color:var(--gray); margin-top:2px; }
+    .plan-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .plan-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px 22px; }
+    .plan-card h2 { font-size:0.95rem; font-weight:800; color:var(--navy); margin-bottom:10px; }
+    .plan-card ul, .plan-card ol { padding-left:20px; font-size:0.9rem; line-height:1.6; }
+    .plan-card li { margin-bottom:6px; }
+    @media (max-width: 760px) {
+      .glance { grid-template-columns:1fr 1fr; }
+      .plan-cols { grid-template-columns:1fr; }
+      .plan { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Gate -->
+<div id="gate">
+  <div class="gate-card">
+    <img class="gate-logo" src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_600/lhc-brand/logo-live-healthy-chicago" alt="Live Healthy Chicago">
+    <h2>Internal Access</h2>
+    <p>2027 Statement of Work &mdash; team only.</p>
+    <input id="pw-input" class="gate-input" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="gate-btn" onclick="checkPassword()">Enter</button>
+    <p class="gate-error" id="gate-error"></p>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app" style="display:none">
+
+  <nav class="site-nav">
+    <a href="/index.html"><img class="nav-logo" src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_600/lhc-brand/logo-live-healthy-chicago" alt="Live Healthy Chicago"></a>
+    <span class="nav-pill">2027 Statement of Work</span>
+    <a href="/scope" class="nav-home">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Scope &amp; Status
+    </a>
+  </nav>
+
+  <!-- ══ PLAN OVERVIEW (not part of the contract, not copied or downloaded) ══ -->
+  <section class="plan">
+    <div class="plan-eyebrow">Draft for review &middot; December&nbsp;22, 2026</div>
+    <h1>The 2027 plan for livehealthychi.com</h1>
+    <p class="plan-lede">This is Rebecca&rsquo;s draft amendment for 2027 with a few changes so it is ready for Rush contracting. The full contract is below. Download it as a Word file or PDF, or copy it straight into Rush&rsquo;s template.</p>
+
+    <div class="glance">
+      <div><div class="k">Term</div><div class="v">Calendar&nbsp;2027</div><div class="s">Jan&nbsp;1 &ndash; Dec&nbsp;31, 2027</div></div>
+      <div><div class="k">Hours</div><div class="v">100&nbsp;hours</div><div class="s">at $75 an&nbsp;hour</div></div>
+      <div><div class="k">Total fee</div><div class="v">$7,500</div><div class="s">not to exceed without an&nbsp;amendment</div></div>
+      <div><div class="k">At signing</div><div class="v">$3,750</div><div class="s">covers the first 50&nbsp;hours</div></div>
+    </div>
+
+    <div class="plan-cols">
+      <div class="plan-card">
+        <h2>What changed from Rebecca&rsquo;s draft</h2>
+        <ul>
+          <li><strong>Hours corrected.</strong> The fee line read &ldquo;10&nbsp;hours&rdquo;; it now reads 100&nbsp;hours, matching $7,500 at&nbsp;$75.</li>
+          <li><strong>Video interviews scoped.</strong> Selected partner meetings and community events, agreed in advance, instead of all&nbsp;events.</li>
+          <li><strong>Payment spelled out.</strong> The up-front half covers the first 50&nbsp;hours; quarterly invoices bill only hours used past&nbsp;that.</li>
+          <li><strong>Newsletter and portal named.</strong> Both are running now and continue in&nbsp;2027.</li>
+          <li><strong>If hours run out early.</strong> More hours can be added at the same rate by written&nbsp;amendment.</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <h2>Next steps</h2>
+        <ol>
+          <li>Rebecca and Allie review this&nbsp;draft.</li>
+          <li>Rush contracting puts it into the amendment, ideally before Dec&nbsp;31.</li>
+          <li>Orbis invoices the $3,750 deposit once the PO is&nbsp;issued.</li>
+          <li>Quarterly invoices list the hours used and what&nbsp;remains.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="action-bar">
+    <button class="act-btn primary" onclick="downloadWord()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Download Word file
+    </button>
+    <button class="act-btn ghost" onclick="window.print()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+      Save as PDF
+    </button>
+    <button class="act-btn ghost" onclick="copyDoc()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copy for Rush
+    </button>
+    <span id="copy-status">The contract below &mdash; Word, PDF, or paste into Rush&rsquo;s&nbsp;template.</span>
+  </div>
+
+  <div class="sheet-wrap">
+    <div class="sheet">
+
+      <!-- ══ CONTRACT STARTS (copied + downloaded) ══ -->
+      <div id="doc-body" style="font-family:'Open Sans',Calibri,Arial,sans-serif; color:#2D2D2D; line-height:1.65; font-size:15px;">
+
+        <h1 style="font-family:'Montserrat',Arial,sans-serif; font-size:26px; font-weight:800; color:#1B365D; margin:0 0 6px;">Statement of Work &mdash; 2027 Website Maintenance &amp;&nbsp;Interviews</h1>
+        <p style="margin:0 0 22px; font-size:15px; color:#64748b;">Live Healthy Chicago &middot; livehealthychi.com</p>
+
+        <table style="width:100%; border-collapse:collapse; margin:0 0 30px; font-size:14px;">
+          <tr><td style="padding:5px 14px 5px 0; color:#64748b; white-space:nowrap; vertical-align:top; width:130px;">Prepared by</td><td style="padding:5px 0; color:#2D2D2D;">Gary Ricke, Orbis Design</td></tr>
+          <tr><td style="padding:5px 14px 5px 0; color:#64748b; white-space:nowrap; vertical-align:top; width:130px;">Prepared for</td><td style="padding:5px 0; color:#2D2D2D;">Rebecca Dawar, MPH &mdash; Director of Research Operations and Evaluation, Rush BMO Institute for Health Equity, Rush University System for&nbsp;Health</td></tr>
+          <tr><td style="padding:5px 14px 5px 0; color:#64748b; white-space:nowrap; vertical-align:top; width:130px;">Date</td><td style="padding:5px 0; color:#2D2D2D;">December 22, 2026</td></tr>
+          <tr><td style="padding:5px 14px 5px 0; color:#64748b; white-space:nowrap; vertical-align:top; width:130px;">Term</td><td style="padding:5px 0; color:#2D2D2D;">January 1, 2027 through December 31, 2027, or until the 100 hours are used, whichever comes&nbsp;first</td></tr>
+          <tr><td style="padding:5px 14px 5px 0; color:#64748b; white-space:nowrap; vertical-align:top; width:130px;">Follows</td><td style="padding:5px 0; color:#2D2D2D;">The 2026 maintenance amendment (Rush Amendment #2), which ends December 31, 2026. All other terms of the services agreement stay the&nbsp;same.</td></tr>
+        </table>
+
+        <h2 style="font-family:'Montserrat',Arial,sans-serif; font-size:17px; font-weight:800; color:#1B365D; margin:0 0 12px;">1. Scope of Services</h2>
+        <p style="margin:0 0 12px;">The hours cover ongoing and net-new work on the Live Healthy Chicago website,&nbsp;including:</p>
+        <ul style="margin:0 0 30px; padding-left:22px;">
+          <li style="margin:0 0 10px;"><strong>Routine content edits.</strong> Event announcements, news items, copy and image updates. Most run roughly <strong>$50&ndash;$150 each</strong>, and less per item when batched together. Events continue to be requested by&nbsp;email.</li>
+          <li style="margin:0 0 10px;"><strong>Brand guide content updates.</strong> As LHC&rsquo;s communications consultant develops the brand guide further, updates flowing back into the&nbsp;site.</li>
+          <li style="margin:0 0 10px;"><strong>Messaging alignment.</strong> Consultation with LHC&rsquo;s communications consultant to keep the site aligned with the coalition&rsquo;s larger&nbsp;messaging.</li>
+          <li style="margin:0 0 10px;"><strong>Ongoing site upkeep.</strong> Dependency and security updates, form and data plumbing, and general maintenance of the live&nbsp;site.</li>
+          <li style="margin:0 0 10px;"><strong>Partner portal.</strong> Upkeep of the provider and CHW resource portal, its sign-ups and welcome emails, and loading resources on&nbsp;request.</li>
+          <li style="margin:0 0 10px;"><strong>Quarterly newsletter.</strong> Building each issue with the team and supporting sends through the site&rsquo;s newsletter tool, starting with the first issue in January&nbsp;2027.</li>
+          <li style="margin:0 0 10px;"><strong>Video interviews.</strong> Videotaping interviews at selected partner meetings and community-based events, and adding the footage to the site (see Section&nbsp;2).</li>
+        </ul>
+
+        <h2 style="font-family:'Montserrat',Arial,sans-serif; font-size:17px; font-weight:800; color:#1B365D; margin:0 0 12px;">2. Video Interviews</h2>
+        <ul style="margin:0 0 30px; padding-left:22px;">
+          <li style="margin:0 0 10px;">LHC and Orbis agree on which events to cover ahead of time, usually by email at least two weeks&nbsp;before.</li>
+          <li style="margin:0 0 10px;">Each event includes travel, filming, editing, and posting the finished clips to the&nbsp;site.</li>
+          <li style="margin:0 0 10px;">Time for each event draws from the 100 hours at the hourly rate, and the hours used are listed on the next quarterly&nbsp;invoice.</li>
+        </ul>
+
+        <h2 style="font-family:'Montserrat',Arial,sans-serif; font-size:17px; font-weight:800; color:#1B365D; margin:0 0 12px;">3. Hours, Fees and Payment</h2>
+        <p style="margin:0 0 16px;"><strong>The total fee is $7,500 for 100 hours at $75 per&nbsp;hour.</strong></p>
+        <table style="width:100%; border-collapse:collapse; margin:0 0 16px; font-size:14.5px;">
+          <tr style="background:#1B365D;">
+            <th style="padding:10px 14px; text-align:left; color:#ffffff; font-family:'Montserrat',Arial,sans-serif; font-size:12px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase;">Payment</th>
+            <th style="padding:10px 14px; text-align:right; color:#ffffff; font-family:'Montserrat',Arial,sans-serif; font-size:12px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; white-space:nowrap;">Hours</th>
+            <th style="padding:10px 14px; text-align:right; color:#ffffff; font-family:'Montserrat',Arial,sans-serif; font-size:12px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; white-space:nowrap;">Amount</th>
+          </tr>
+          <tr>
+            <td style="padding:11px 14px; border-bottom:1px solid #e2e8f0;">Up front, invoiced at signing</td>
+            <td style="padding:11px 14px; border-bottom:1px solid #e2e8f0; text-align:right; color:#64748b; white-space:nowrap;">First 50 hrs</td>
+            <td style="padding:11px 14px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:600; white-space:nowrap;">$3,750</td>
+          </tr>
+          <tr>
+            <td style="padding:11px 14px; border-bottom:1px solid #e2e8f0;">Quarterly, for hours used past the first&nbsp;50</td>
+            <td style="padding:11px 14px; border-bottom:1px solid #e2e8f0; text-align:right; color:#64748b; white-space:nowrap;">Up to 50 hrs</td>
+            <td style="padding:11px 14px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:600; white-space:nowrap;">Up to $3,750</td>
+          </tr>
+          <tr style="background:#F0F4F8;">
+            <td style="padding:12px 14px; font-weight:700; color:#1B365D;">Total, not to exceed</td>
+            <td style="padding:12px 14px; text-align:right; font-weight:700; color:#1B365D; white-space:nowrap;">100 hrs</td>
+            <td style="padding:12px 14px; text-align:right; font-weight:700; color:#1B365D; white-space:nowrap;">$7,500</td>
+          </tr>
+        </table>
+        <ul style="margin:0 0 30px; padding-left:22px;">
+          <li style="margin:0 0 8px;">Half of the fee ($3,750) is paid up front and covers the first 50&nbsp;hours.</li>
+          <li style="margin:0 0 8px;">After the first 50 hours, Orbis invoices quarterly (March, June, September and December) for the hours used that quarter at $75 per hour, up to the remaining&nbsp;$3,750.</li>
+          <li style="margin:0 0 8px;">Each quarterly invoice lists the hours used that quarter and the hours&nbsp;remaining.</li>
+          <li style="margin:0 0 8px;">The total will not exceed $7,500 without a written amendment. If the 100 hours are used before December 31, 2027, more hours may be added at the same rate by written&nbsp;amendment.</li>
+          <li style="margin:0 0 8px;">Work outside Section 1, such as a new tool or a separate campaign, is quoted separately before it&nbsp;starts.</li>
+        </ul>
+
+      </div>
+      <!-- ══ CONTRACT ENDS ══ -->
+
+    </div>
+  </div>
+
+</div><!-- /app -->
+<script>
+  /* ── Copy ─────────────────────────────────────────── */
+  function setStatus(m, ok) {
+    var s = document.getElementById('copy-status');
+    s.textContent = m;
+    s.style.color = ok ? '#1a7f37' : '#b42318';
+  }
+  function selectFallback(el) {
+    try {
+      var r = document.createRange(); r.selectNode(el);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      var ok = document.execCommand('copy'); s.removeAllRanges();
+      setStatus(ok ? '✓ Copied — paste into Word or Google Docs' : 'Press ⌘C to copy the selected document', ok);
+    } catch (e) {
+      setStatus('Select the document and press ⌘C', false);
+    }
+  }
+  function copyDoc() {
+    var el = document.getElementById('doc-body');
+    if (navigator.clipboard && window.ClipboardItem) {
+      var d = [new ClipboardItem({
+        'text/html':  new Blob([el.outerHTML], {type: 'text/html'}),
+        'text/plain': new Blob([el.innerText], {type: 'text/plain'})
+      })];
+      navigator.clipboard.write(d).then(function () {
+        setStatus('✓ Copied — paste into Word or Google Docs (formatting included)', true);
+      }, function () { selectFallback(el); });
+    } else { selectFallback(el); }
+  }
+
+
+  /* ── Word download ────────────────────────────────── */
+  function downloadWord() {
+    var el = document.getElementById('doc-body');
+    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
+      + '<head><meta charset="utf-8"><title>Live Healthy Chicago 2027 Statement of Work</title>'
+      + '<style>@page { size: 8.5in 11in; margin: 1in; } body { font-family: Calibri, Arial, sans-serif; }</style></head><body>'
+      + el.outerHTML + '</body></html>';
+    var blob = new Blob(['\ufeff', html], {type: 'application/msword'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'LHC-2027-Statement-of-Work-Orbis-Design.doc';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setStatus('✓ Downloaded — opens in Word or Google Docs', true);
+  }
+
+  /* ── Gate ─────────────────────────────────────────── */
+  const HASH = '279b8fbaf4bcc0cd38315426d9a523c6b12370c9d241d0b8fcff4eb276b9f37e';
+
+  async function sha256(msg) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function checkPassword() {
+    const hash = await sha256(document.getElementById('pw-input').value);
+    if (hash === HASH) {
+      sessionStorage.setItem('lhc_auth', '1');
+      const gate = document.getElementById('gate');
+      gate.classList.add('fade-out');
+      setTimeout(() => { gate.style.display = 'none'; document.getElementById('app').style.display = ''; }, 450);
+    } else {
+      document.getElementById('gate-error').textContent = 'Incorrect password.';
+    }
+  }
+
+  document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+
+  if (sessionStorage.getItem('lhc_auth') === '1') {
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').style.display = '';
+  }
+</script>
+</body>
+</html>
