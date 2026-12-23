@@ -5457,6 +5457,28 @@ And that is how we overcome high blood pressure. They'll tell you about food and
 
     // Render
     ReactDOM.render(<LiveHealthyChicago />, document.getElementById('root'));
+
+    // Land on #section links (e.g. /#mobile-screenings from the ad landing page).
+    // The page is drawn by React after load, so the browser's own jump misses it.
+    (function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return;
+      var userMoved = false;
+      ['wheel', 'touchstart', 'keydown'].forEach(function (e) {
+        window.addEventListener(e, function () { userMoved = true; }, { once: true, passive: true });
+      });
+      function go() {
+        if (userMoved) return;
+        var el = document.getElementById(id);
+        if (!el) return;
+        var nav = document.querySelector('nav');
+        var offset = nav ? nav.offsetHeight + 12 : 0;
+        window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - offset);
+      }
+      setTimeout(go, 60);
+      window.addEventListener('load', function () { setTimeout(go, 150); });
+      setTimeout(go, 1500);
+    })();
   </script>
 </body>
 </html>
