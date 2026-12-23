@@ -2809,6 +2809,16 @@ let it drop on you`;
       Floating:  { bg: '#37474F', text: '#CFD8DC' },
     };
 
+    // ── Spanish schedule (?lang=es) ──────────────────────────────────────
+    // Spanish ads land on /?lang=es#mobile-screenings. Only the Mobile Team
+    // Schedule switches; the stop data above stays the single source.
+    const SCHED_ES = new URLSearchParams(window.location.search).get('lang') === 'es';
+    const DAY_ES = { Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábados', Sunday: 'domingos' };
+    const schedDay = (day) => SCHED_ES
+      ? (day === 'Floating' ? 'Sede variable' : `Todos los ${DAY_ES[day] || day}`)
+      : (day === 'Floating' ? 'Floating site' : `Every ${day}`);
+    const schedHours = (h) => SCHED_ES ? h.replace(/A\.M\./g, 'a.\u00a0m.').replace(/P\.M\./g, 'p.\u00a0m.') : h;
+
     const ScreeningSiteCard = ({ site }) => {
       const dc = DAY_COLORS[site.day] || { bg: EV_NAVY, text: EV_YELLOW };
       return (
@@ -2825,14 +2835,14 @@ let it drop on you`;
                  style={{ backgroundColor: dc.bg }}>
               <span className="text-xs font-bold tracking-wide"
                     style={{ color: dc.text, fontFamily: "'Poppins', sans-serif" }}>
-                {site.day === 'Floating' ? 'Floating site' : `Every ${site.day}`}
+                {schedDay(site.day)}
               </span>
             </div>
             {/* Free badge */}
             <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full"
                  style={{ backgroundColor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(6px)' }}>
               <span className="text-xs font-bold text-white tracking-wide"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}>Free · Walk-in</span>
+                    style={{ fontFamily: "'Poppins', sans-serif" }}>{SCHED_ES ? 'Gratis · Sin cita' : 'Free · Walk-in'}</span>
             </div>
           </div>
 
@@ -2849,7 +2859,7 @@ let it drop on you`;
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
                 </svg>
               </div>
-              <span className="text-sm font-semibold text-white">{site.hours}</span>
+              <span className="text-sm font-semibold text-white">{schedHours(site.hours)}</span>
             </div>
 
             {/* Recurrence note (only some sites run every week) */}
@@ -2881,7 +2891,7 @@ let it drop on you`;
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                 </svg>
                 <span className="text-xs font-semibold" style={{ color: 'rgba(255,255,255,0.65)', fontFamily: "'Poppins', sans-serif" }}>
-                  Free Blood Pressure Screening · No appointment needed
+                  {SCHED_ES ? 'Chequeo gratis de presión arterial · No necesita\u00a0cita' : 'Free Blood Pressure Screening · No appointment\u00a0needed'}
                 </span>
               </div>
             </div>
@@ -3964,6 +3974,15 @@ let it drop on you`;
           <svg {...ADMIN_ICON_SVG}>
             <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
             <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+          </svg>
+        ),
+      },
+      {
+        label: 'Ad Results', desc: 'Meta ad visits, taps, forms · admin', href: '/ads',
+        icon: (
+          <svg {...ADMIN_ICON_SVG}>
+            <path d="M3 3v18h18"/>
+            <path d="M7 15l4-4 3 3 5-6"/>
           </svg>
         ),
       },
@@ -5665,7 +5684,7 @@ And that is how we overcome high blood pressure. They'll tell you about food and
               </div>
 
               {/* ── Weekly Screenings ── */}
-              <div id="mobile-screenings" className={`mb-16 fade-up ${eventsVisible ? 'visible' : ''}`}>
+              <div id="mobile-screenings" lang={SCHED_ES ? 'es' : undefined} className={`mb-16 fade-up ${eventsVisible ? 'visible' : ''}`}>
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-px flex-1" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }} />
                   <div className="flex items-center gap-2.5 px-5 py-2 rounded-full"
@@ -5674,10 +5693,20 @@ And that is how we overcome high blood pressure. They'll tell you about food and
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                     <span className="text-sm font-bold tracking-wide"
-                          style={{ color: EV_YELLOW, fontFamily: "'Poppins', sans-serif" }}>Mobile Team Schedule</span>
+                          style={{ color: EV_YELLOW, fontFamily: "'Poppins', sans-serif" }}>{SCHED_ES ? 'Horario del equipo móvil' : 'Mobile Team Schedule'}</span>
                   </div>
                   <div className="h-px flex-1" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }} />
                 </div>
+                {SCHED_ES && (
+                  <div className="text-center -mt-4 mb-8" style={{ fontFamily: "'Poppins', sans-serif" }}>
+                    <p className="text-base text-white mb-2" style={{ textWrap: 'pretty' }}>
+                      Chequeos gratis de presión arterial cada semana. Solo llegue, no necesita&nbsp;cita.
+                    </p>
+                    <a href="/start?lang=es" className="text-sm font-semibold underline" style={{ color: EV_YELLOW }}>
+                      &larr; Volver a la página en&nbsp;español
+                    </a>
+                  </div>
+                )}
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {screeningSites.map(site => (
                     <ScreeningSiteCard key={site.id} site={site} />

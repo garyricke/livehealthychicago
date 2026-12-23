@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Ad Results — Live Healthy Chicago</title>
+  <link rel="canonical" href="https://livehealthychi.com/ads" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-portal.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--navy:#1B365D;--blue:#46B7E5;--teal:#48C9B0;--red:#E5202F;--yellow:#FFB81C;--gray:#6b7e89;--bg:#F7FAFC;--edge:#dbe7f0;--charcoal:#2D2D2D;--green:#28A745;}
+    body{font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--navy);background:var(--bg);line-height:1.55;}
+    h1,h2,h3{font-family:'Montserrat',sans-serif;}
+
+    /* LOGIN */
+    #login{position:fixed;inset:0;z-index:1000;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:24px;}
+    #login .box{background:#fff;border-radius:16px;padding:30px 28px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+    #login h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:4px;}
+    #login p{font-size:12.5px;color:var(--gray);margin-bottom:16px;}
+    #login input{width:100%;border:1.5px solid var(--edge);border-radius:10px;padding:12px 13px;font-size:14px;font-family:'Poppins',sans-serif;color:var(--charcoal);margin-bottom:10px;}
+    #login input:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue);}
+    #login button{width:100%;border:none;border-radius:10px;background:var(--navy);color:#fff;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;}
+    #login button:disabled{opacity:.6;cursor:default;}
+    #login .err{color:var(--red);font-size:12px;font-weight:600;min-height:16px;margin-bottom:4px;}
+    .shake{animation:shake .4s;}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+    /* APP */
+    .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 70px;}
+    h1,h2,h3{text-wrap:balance;} p,li{text-wrap:pretty;}
+    .head{background:var(--navy);border-radius:16px;padding:24px 28px;color:#fff;position:relative;overflow:hidden;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+    .head::after{content:'';position:absolute;top:-70px;right:-70px;width:200px;height:200px;border-radius:50%;background:var(--teal);opacity:.12;}
+    .head .eyebrow{color:var(--blue);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;}
+    .head h1{color:#fff;font-size:23px;font-weight:800;letter-spacing:-.4px;}
+    .head .meta{color:#cfe1ef;font-size:12.5px;margin-top:5px;}
+    .head-btns{position:relative;z-index:1;display:flex;gap:8px;}
+    .hbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;display:inline-flex;align-items:center;gap:6px;}
+    .hbtn:hover{background:rgba(255,255,255,.24);}
+    .err-banner{background:#FFF0F0;border:1px solid rgba(229,32,47,.3);color:var(--red);border-radius:10px;padding:12px 15px;font-size:13px;font-weight:600;margin-bottom:16px;}
+    .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+    .tile{background:#fff;border:1px solid var(--edge);border-radius:13px;padding:16px 18px;}
+    .tile .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--gray);}
+    .tile .v{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:var(--navy);margin-top:2px;font-variant-numeric:tabular-nums;}
+    .tile .s{font-size:12px;color:var(--gray);}
+    .card{background:#fff;border:1px solid var(--edge);border-radius:13px;padding:18px 20px;margin-bottom:16px;}
+    .card h2{font-size:15px;font-weight:800;margin-bottom:4px;}
+    .card .sub{font-size:12.5px;color:var(--gray);margin-bottom:12px;}
+    table{width:100%;border-collapse:collapse;font-size:13.5px;}
+    th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray);text-align:right;padding:8px 10px;border-bottom:1.5px solid var(--edge);white-space:nowrap;}
+    th:first-child,td:first-child{text-align:left;}
+    td{padding:9px 10px;border-bottom:1px solid #eef3f7;text-align:right;color:var(--charcoal);font-variant-numeric:tabular-nums;}
+    tr.muted td{color:var(--gray);}
+    .pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:1px;}
+    .pill.en{background:rgba(70,183,229,.15);color:#0d6a8f;} .pill.es{background:rgba(255,184,28,.18);color:#8a5a00;}
+    .empty{border:1.5px dashed rgba(0,0,0,.16);border-radius:14px;padding:30px 24px;text-align:center;color:var(--gray);font-size:14px;}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .note{font-size:12.5px;color:var(--gray);line-height:1.6;}
+    .note li{margin:0 0 4px 18px;}
+    @media(max-width:760px){.tiles{grid-template-columns:1fr 1fr;} .two{grid-template-columns:1fr;} .card{overflow-x:auto;}}
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login">
+    <div class="box" id="loginbox">
+      <h2>Ad Results</h2>
+      <p>Admin access only &mdash; sign in to&nbsp;view.</p>
+      <div class="err" id="loginerr"></div>
+      <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" />
+      <button id="loginbtn">Sign in</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <main class="wrap" id="app" hidden>
+    <div class="head">
+      <div>
+        <div class="eyebrow">Live Healthy Chicago &middot; Meta ad pilot</div>
+        <h1>What&rsquo;s Your Why &mdash; Ad&nbsp;Results</h1>
+        <div class="meta" id="meta">Loading&hellip;</div>
+      </div>
+      <div class="head-btns">
+        <button class="hbtn" id="refresh">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh
+        </button>
+        <button class="hbtn" id="signout">Sign out</button>
+      </div>
+    </div>
+
+    <div id="errbox"></div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Landing page visits</div><div class="v" id="t-landing">&ndash;</div><div class="s">from&nbsp;ads</div></div>
+      <div class="tile"><div class="k">Free-check taps</div><div class="v" id="t-tap">&ndash;</div><div class="s" id="t-tap-rate">&nbsp;</div></div>
+      <div class="tile"><div class="k">Forms sent</div><div class="v" id="t-form">&ndash;</div><div class="s" id="t-form-rate">&nbsp;</div></div>
+      <div class="tile"><div class="k">Spanish share</div><div class="v" id="t-es">&ndash;</div><div class="s">of ad&nbsp;visits</div></div>
+    </div>
+
+    <div class="card">
+      <h2>By ad</h2>
+      <div class="sub">Each ad in English and Spanish. Rates are out of that ad&rsquo;s landing page&nbsp;visits.</div>
+      <div id="by-ad"></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2>By platform</h2>
+        <div class="sub">Where Meta showed the ad (fb = Facebook, ig = Instagram).</div>
+        <div id="by-source"></div>
+      </div>
+      <div class="card">
+        <h2>By day</h2>
+        <div class="sub">Chicago time, newest&nbsp;first.</div>
+        <div id="by-day"></div>
+      </div>
+    </div>
+
+    <div class="card note">
+      <h2 style="color:var(--navy);margin-bottom:8px;">What&rsquo;s counted</h2>
+      <ul>
+        <li><strong>Visit:</strong> someone opened the landing page (once per browser session, per&nbsp;ad).</li>
+        <li><strong>Free-check tap:</strong> they tapped &ldquo;Find a free check&rdquo; or &ldquo;Find a blood pressure check,&rdquo; which opens the Mobile Team&nbsp;Schedule.</li>
+        <li><strong>Form:</strong> they sent the &ldquo;What&rsquo;s your why&rdquo; form. The answers themselves are on the Form Submissions&nbsp;page.</li>
+        <li>Only the event, the language and the ad&rsquo;s tracking tags are kept. No cookies, no IP addresses, nothing a visitor&nbsp;typed.</li>
+        <li>Meta&rsquo;s own click count will be higher: some people tap the ad and leave before the page&nbsp;loads.</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://vwsvqtohkxmnzjzohtql.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_zi_6ms67MjfNXKLMrBvCNg_wgiWKYnj'; // publishable (browser-safe)
+    const ADMIN_EMAIL  = 'admin@livehealthychi.com';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const num = n => Number(n||0).toLocaleString('en-US');
+    const pct = (a,b) => b ? Math.round(a*100/b)+'%' : '–';
+    const AD_NAMES = { sunday_pho:'Sunday Pho', saturday_dancing:'Saturday Dancing', first_in_family:'First in Family', danny_needs_me:'Danny Needs Me', dance_at_wedding_1:'Dancing at Wedding', album_dream:'Album Dream' };
+    const adName = a => AD_NAMES[a] || a;
+    const fmt = s => s ? new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
+
+    // ── Auth ──────────────────────────────────────────────
+    function showApp(){ $('login').style.display='none'; $('app').hidden=false; load(); }
+    sb.auth.getSession().then(({data})=>{ if(data.session) showApp(); });
+    async function signIn(){
+      const btn=$('loginbtn'); btn.disabled=true; $('loginerr').textContent='';
+      const { error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: $('pw').value });
+      btn.disabled=false;
+      if(error){ $('loginerr').textContent='Incorrect password.'; const b=$('loginbox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+      else showApp();
+    }
+    $('loginbtn').addEventListener('click', signIn);
+    $('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') signIn(); });
+    $('signout').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
+    $('refresh').addEventListener('click', ()=>load());
+
+    // ── Data ──────────────────────────────────────────────
+    function table(cols, rows){
+      if(!rows.length) return '<div class="empty">Nothing counted yet.</div>';
+      return '<table><thead><tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+    }
+    async function load(){
+      $('errbox').innerHTML=''; $('meta').textContent='Loading…';
+      try{
+        const { data } = await sb.auth.getSession();
+        if(!data.session){ location.reload(); return; }
+        const res = await fetch('/api/ad-event',{ headers:{ Authorization:'Bearer '+data.session.access_token } });
+        const d = await res.json().catch(()=>({}));
+        if(!res.ok) throw new Error(d.error || ('HTTP '+res.status));
+        render(d);
+      }catch(e){
+        $('errbox').innerHTML='<div class="err-banner">Couldn’t load the counts: '+esc(e.message)+'</div>';
+        $('meta').textContent='';
+      }
+    }
+    function render(d){
+      const ads = d.by_ad.filter(r=>r.from_ad);
+      const sum = k => ads.reduce((a,r)=>a+r[k],0);
+      const L=sum('landing'), T=sum('free_check'), F=sum('form');
+      const esL = ads.filter(r=>r.lang==='es').reduce((a,r)=>a+r.landing,0);
+      $('t-landing').textContent=num(L); $('t-tap').textContent=num(T); $('t-form').textContent=num(F);
+      $('t-tap-rate').textContent=L?pct(T,L)+' of visits':' '; $('t-form-rate').textContent=L?pct(F,L)+' of visits':' ';
+      $('t-es').textContent=pct(esL,L);
+      $('meta').textContent = d.first ? `Counting since ${fmt(d.first)} · last activity ${fmt(d.last)} · updated ${fmt(new Date().toISOString())}` : 'Nothing counted yet. Counts start with the next landing page visit.';
+      const pill = l => l ? `<span class="pill ${l}">${l.toUpperCase()}</span>` : '';
+      $('by-ad').innerHTML = table(['Ad','Visits','Free-check taps','Tap rate','Forms','Form rate'],
+        d.by_ad.map(r=>`<tr class="${r.from_ad?'':'muted'}"><td>${esc(r.from_ad?adName(r.ad):'Not from an ad')}${pill(r.lang)}</td><td>${num(r.landing)}</td><td>${num(r.free_check)}</td><td>${pct(r.free_check,r.landing)}</td><td>${num(r.form)}</td><td>${pct(r.form,r.landing)}</td></tr>`));
+      $('by-source').innerHTML = table(['Platform','Visits','Taps','Forms'],
+        d.by_source.map(r=>`<tr class="${r.source==='Not from an ad'?'muted':''}"><td>${esc(r.source)}</td><td>${num(r.landing)}</td><td>${num(r.free_check)}</td><td>${num(r.form)}</td></tr>`));
+      $('by-day').innerHTML = table(['Day','Visits','Taps','Forms'],
+        d.by_day.map(r=>`<tr><td>${esc(new Date(r.day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}</td><td>${num(r.landing)}</td><td>${num(r.free_check)}</td><td>${num(r.form)}</td></tr>`));
+    }
+  </script>
+</body>
+</html>
