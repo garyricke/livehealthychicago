@@ -11,6 +11,8 @@
 // GET  → summary for /ads. Needs the Supabase admin session (Authorization: Bearer <access_token>),
 //   the same login as /submissions and /send.
 //
+// Test visits: tag them utm_campaign=orbis_test; the summary leaves them out.
+//
 // Table ad_events (scripts/ad-events.sql): RLS on with no policies, so only this function
 // (service role) can read or write it.
 //
@@ -94,7 +96,7 @@ function bump(map, key, ev, extra) {
 const dayOf = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
 
 async function summary() {
-  const rows = await allRows();
+  const rows = (await allRows()).filter((r) => !/^orbis[_-]?test/i.test(r.utm_campaign || ""));
   const total = blank(), byAd = new Map(), bySource = new Map(), byDay = new Map();
   for (const r of rows) {
     if (!EVENTS.has(r.event)) continue;
