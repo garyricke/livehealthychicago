@@ -8,8 +8,10 @@
 // POST {event, page, lang, utm_source, utm_medium, utm_campaign, utm_content}  → 204, anyone (the page)
 //   Stored: the event, page, language, the four utm_* values and the time. No IP address, no cookie,
 //   no user agent, nothing a visitor typed. Unknown events are refused.
-// GET  → summary for /ads. Needs the Supabase admin session (Authorization: Bearer <access_token>),
-//   the same login as /submissions and /send.
+// GET  → summary for /ads (counts only, never a row). Opens with either
+//   - the team password, sent as header X-LHC-Team and checked here against its SHA-256
+//     (the same hash the gated team pages use), so partners like Jonah can see the counts, or
+//   - the Supabase admin session (Authorization: Bearer <access_token>), as on /submissions.
 //
 // Test visits: tag them utm_campaign=orbis_test; the summary leaves them out.
 //
@@ -18,7 +20,11 @@
 //
 // Netlify env (already set for the other functions): SUPABASE_URL, SUPABASE_SERVICE_KEY
 
+import crypto from "node:crypto";
+
 const ADMIN_EMAIL = "admin@livehealthychi.com";
+// SHA-256 of the team password (same value as CLAUDE.md and the gated pages; the password itself is never in the repo)
+const TEAM_HASH = "279b8fbaf4bcc0cd38315426d9a523c6b12370c9d241d0b8fcff4eb276b9f37e";
 const SB = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_KEY;
 const EVENTS = new Set(["landing", "free_check", "form"]);
@@ -34,6 +40,13 @@ const clean = (v) => {
   const s = v.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 80);
   return s || null;
 };
+
+function isTeam(req) {
+  const pw = req.headers.get("x-lhc-team") || "";
+  if (!pw || pw.length > 200) return false;
+  const got = crypto.createHash("sha256").update(pw).digest();
+  return crypto.timingSafeEqual(got, Buffer.from(TEAM_HASH, "hex"));
+}
 
 async function isAdmin(req) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -124,7 +137,7 @@ export default async (req) => {
   try {
     if (req.method === "POST") return await record(req);
     if (req.method === "GET") {
-      if (!(await isAdmin(req))) return json({ error: "Sign in as the admin to see the ad counts." }, 401);
+      if (!isTeam(req) && !(await isAdmin(req))) return json({ error: "Wrong password." }, 401);
       return json(await summary());
     }
     return new Response(null, { status: 405 });

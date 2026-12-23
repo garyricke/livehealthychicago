@@ -68,9 +68,9 @@
   <div id="login">
     <div class="box" id="loginbox">
       <h2>Ad Results</h2>
-      <p>Admin access only &mdash; sign in to&nbsp;view.</p>
+      <p>Team password &mdash; the one for the LHC team&nbsp;pages.</p>
       <div class="err" id="loginerr"></div>
-      <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" />
+      <input type="password" id="pw" placeholder="Password" autocomplete="current-password" />
       <button id="loginbtn">Sign in</button>
     </div>
   </div>
@@ -145,19 +145,29 @@
     const adName = a => AD_NAMES[a] || a;
     const fmt = s => s ? new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
 
-    // ── Auth ──────────────────────────────────────────────
+    // ── Auth: the team password (checked by the function) or the admin login ──
+    // The team password is kept only in this tab's sessionStorage, like the other team pages.
+    let TEAM = null; try{ TEAM = sessionStorage.getItem('lhc_ads_pw'); }catch(e){}
     function showApp(){ $('login').style.display='none'; $('app').hidden=false; load(); }
-    sb.auth.getSession().then(({data})=>{ if(data.session) showApp(); });
+    if (TEAM) showApp(); else sb.auth.getSession().then(({data})=>{ if(data.session) showApp(); });
+    async function authHeaders(){
+      if (TEAM) return { 'X-LHC-Team': TEAM };
+      const { data } = await sb.auth.getSession();
+      return data.session ? { Authorization: 'Bearer '+data.session.access_token } : null;
+    }
     async function signIn(){
-      const btn=$('loginbtn'); btn.disabled=true; $('loginerr').textContent='';
-      const { error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: $('pw').value });
+      const btn=$('loginbtn'), pw=$('pw').value; btn.disabled=true; $('loginerr').textContent='';
+      let ok=false;
+      try{ ok = (await fetch('/api/ad-event',{ headers:{ 'X-LHC-Team': pw } })).ok; }catch(e){}
+      if (ok){ TEAM=pw; try{ sessionStorage.setItem('lhc_ads_pw', pw); }catch(e){} }
+      else { const { error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: pw }); ok = !error; }
       btn.disabled=false;
-      if(error){ $('loginerr').textContent='Incorrect password.'; const b=$('loginbox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+      if(!ok){ $('loginerr').textContent='Incorrect password.'; const b=$('loginbox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
       else showApp();
     }
     $('loginbtn').addEventListener('click', signIn);
     $('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') signIn(); });
-    $('signout').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
+    $('signout').addEventListener('click', async ()=>{ try{ sessionStorage.removeItem('lhc_ads_pw'); }catch(e){} await sb.auth.signOut(); location.reload(); });
     $('refresh').addEventListener('click', ()=>load());
 
     // ── Data ──────────────────────────────────────────────
@@ -168,9 +178,10 @@
     async function load(){
       $('errbox').innerHTML=''; $('meta').textContent='Loading…';
       try{
-        const { data } = await sb.auth.getSession();
-        if(!data.session){ location.reload(); return; }
-        const res = await fetch('/api/ad-event',{ headers:{ Authorization:'Bearer '+data.session.access_token } });
+        const h = await authHeaders();
+        if(!h){ location.reload(); return; }
+        const res = await fetch('/api/ad-event',{ headers:h });
+        if(res.status===401 && TEAM){ try{ sessionStorage.removeItem('lhc_ads_pw'); }catch(e){} location.reload(); return; }
         const d = await res.json().catch(()=>({}));
         if(!res.ok) throw new Error(d.error || ('HTTP '+res.status));
         render(d);
