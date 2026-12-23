@@ -6242,7 +6242,10 @@ And that is how we overcome high blood pressure. They'll tell you about food and
         if (!el) return;
         var nav = document.querySelector('nav');
         var offset = nav ? nav.offsetHeight + 12 : 0;
-        window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - offset);
+        // offsetTop ignores the fade-up transform, so this is where the section settles
+        var y = 0, n = el;
+        while (n) { y += n.offsetTop; n = n.offsetParent; }
+        window.scrollTo(0, y - offset);
       }
       setTimeout(go, 60);
       window.addEventListener('load', function () { setTimeout(go, 150); });
